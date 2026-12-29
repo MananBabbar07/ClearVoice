@@ -2,8 +2,7 @@
 target-version = "py39"
 line-length = 120
 extend-exclude = [
-    "backend/app/ingest.py",
-    "backend/app/database.py",
+    "legacy",
 ]
 
 [tool.ruff.lint]
@@ -22,8 +21,7 @@ pythonpath = ["."]
 [tool.coverage.run]
 source = ["backend"]
 omit = [
-    "backend/app/ingest.py",
-    "backend/app/database.py",
+    "legacy/*",
 ]
 
 [tool.coverage.report]

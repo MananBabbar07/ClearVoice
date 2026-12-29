@@ -1,3 +1,4 @@
+import argparse
 import json
 import math
 import os
@@ -8,11 +9,63 @@ from typing import Optional
 import requests
 
 VERDICT_LABELS = ["TRUE", "FALSE", "MISLEADING", "INSUFFICIENT EVIDENCE", "ERROR"]
+EXPECTED_CLASSES = ["TRUE", "FALSE", "MISLEADING", "INSUFFICIENT EVIDENCE"]
+INTERNAL_DATASETS = {"benchmark_claims.json"}
 
 
 def load_claims(path: str) -> list[dict]:
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def classify_dataset(path: str) -> str:
+    if os.path.basename(path) in INTERNAL_DATASETS:
+        return "curated (internal)"
+    return "external"
+
+
+def wilson_ci(correct: int, total: int, z: float = 1.959963984540054) -> dict[str, float]:
+    if total <= 0:
+        return {"lower": 0.0, "upper": 0.0}
+    p = correct / float(total)
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    spread = (z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * total)) / total)) / denom
+    return {
+        "lower": round(max(0.0, center - spread) * 100.0, 2),
+        "upper": round(min(1.0, center + spread) * 100.0, 2),
+    }
+
+
+def compute_classification_metrics(
+    matrix: dict[str, dict[str, int]],
+    classes: Optional[list[str]] = None,
+) -> dict:
+    class_list = classes if classes is not None else list(matrix.keys())
+    per_class: dict[str, dict] = {}
+    f1_for_macro: list[float] = []
+
+    for label in class_list:
+        row = matrix.get(label, {})
+        tp = row.get(label, 0)
+        fp = sum(other_row.get(label, 0) for exp, other_row in matrix.items() if exp != label)
+        fn = sum(val for pred, val in row.items() if pred != label)
+        support = tp + fn
+        precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        recall = tp / support if support > 0 else 0.0
+        f1 = (2.0 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
+        per_class[label] = {
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(f1, 4),
+            "support": support,
+        }
+        if support > 0:
+            f1_for_macro.append(f1)
+
+    macro_f1 = round(sum(f1_for_macro) / len(f1_for_macro), 4) if f1_for_macro else 0.0
+    return {"per_class": per_class, "macro_f1": macro_f1}
 
 
 def percentile(values: list[float], pct: float) -> float:
@@ -36,9 +89,11 @@ def verify_claim(
     timeout: float = 90.0,
 ) -> Optional[dict]:
     url = f"{api_url.rstrip('/')}/verify"
+    api_key = os.getenv("API_KEY") or os.getenv("X_API_KEY") or ""
+    headers = {"X-API-Key": api_key} if api_key else {}
     for attempt in range(retries):
         try:
-            response = requests.post(url, json={"claim": claim}, timeout=timeout)
+            response = requests.post(url, json={"claim": claim}, headers=headers, timeout=timeout)
             if response.status_code == 200:
                 return response.json()
             print(f"  Attempt {attempt + 1} failed: status {response.status_code}")
@@ -50,11 +105,22 @@ def verify_claim(
     return None
 
 
-def compute_summary(results: list[dict], baseline_accuracy: float, api_url: str) -> dict:
+def compute_summary(
+    results: list[dict],
+    baseline_accuracy: float,
+    api_url: str,
+    config_label: str = "default",
+    claims_path: str = "benchmark_claims.json",
+) -> dict:
     total = len(results)
     correct = sum(1 for r in results if r["correct"])
     errors = sum(1 for r in results if r["predicted"] == "ERROR")
+    abstained = sum(1 for r in results if r["predicted"] == "INSUFFICIENT EVIDENCE")
+    cached_count = sum(1 for r in results if r.get("cached"))
+    uncached_count = total - cached_count
     overall_accuracy = round((correct / total) * 100, 2) if total else 0.0
+    ci = wilson_ci(correct, total)
+    abstention_rate = round((abstained / total) * 100, 2) if total else 0.0
 
     per_category: dict[str, dict] = {}
     for row in results:
@@ -68,7 +134,7 @@ def compute_summary(results: list[dict], baseline_accuracy: float, api_url: str)
 
     matrix: dict[str, dict[str, int]] = {
         expected: {pred: 0 for pred in VERDICT_LABELS}
-        for expected in ["TRUE", "FALSE", "MISLEADING", "INSUFFICIENT EVIDENCE"]
+        for expected in EXPECTED_CLASSES
     }
     for row in results:
         exp = row["expected"]
@@ -77,18 +143,28 @@ def compute_summary(results: list[dict], baseline_accuracy: float, api_url: str)
             matrix[exp] = {label: 0 for label in VERDICT_LABELS}
         matrix[exp][pred] += 1
 
+    cls_metrics = compute_classification_metrics(matrix, list(matrix.keys()))
+
     latencies = [r["time_seconds"] for r in results]
     avg_latency = round(sum(latencies) / len(latencies), 2) if latencies else 0.0
 
     return {
+        "CONFIG": config_label,
+        "dataset": os.path.basename(claims_path),
+        "dataset_type": classify_dataset(claims_path),
         "api_url": api_url,
         "total": total,
         "correct": correct,
         "errors": errors,
         "overall_accuracy": overall_accuracy,
+        "wilson_ci_95": ci,
         "baseline_accuracy": baseline_accuracy,
+        "macro_f1": cls_metrics["macro_f1"],
+        "per_class_metrics": cls_metrics["per_class"],
         "per_category_accuracy": per_category,
         "confusion_matrix": matrix,
+        "abstention_rate": abstention_rate,
+        "cache_counts": {"cached": cached_count, "uncached": uncached_count},
         "latency_seconds": {
             "avg": avg_latency,
             "p50": percentile(latencies, 50),
@@ -98,13 +174,29 @@ def compute_summary(results: list[dict], baseline_accuracy: float, api_url: str)
 
 
 def print_summary(summary: dict) -> None:
-    print("\n=== BENCHMARK SUMMARY ===")
+    ci = summary["wilson_ci_95"]
+    lat = summary["latency_seconds"]
+    cache_counts = summary["cache_counts"]
+    print(f"\n=== BENCHMARK SUMMARY [{summary['CONFIG']}] ===")
+    print(f"Dataset          : {summary['dataset']} ({summary['dataset_type']})")
     print(f"Total claims     : {summary['total']}")
     print(f"Correct          : {summary['correct']}")
     print(f"Errors           : {summary['errors']}")
-    print(f"Overall accuracy : {summary['overall_accuracy']}% (baseline: {summary['baseline_accuracy']}%)")
-    lat = summary["latency_seconds"]
+    print(
+        f"Overall accuracy : {summary['overall_accuracy']}% "
+        f"(95% Wilson CI: {ci['lower']}%-{ci['upper']}%, baseline: {summary['baseline_accuracy']}%)"
+    )
+    print(f"Macro-F1         : {summary['macro_f1']}")
+    print(f"Abstention rate  : {summary['abstention_rate']}%")
+    print(f"Cache counts     : cached={cache_counts['cached']} | uncached={cache_counts['uncached']}")
     print(f"Latency (s)      : avg={lat['avg']}s | p50={lat['p50']}s | p95={lat['p95']}s")
+
+    print("\nPer-Class Metrics (precision / recall / F1 / support):")
+    for label, stats in summary["per_class_metrics"].items():
+        print(
+            f"  {label:<22}: P={stats['precision']:.4f} "
+            f"R={stats['recall']:.4f} F1={stats['f1']:.4f} (n={stats['support']})"
+        )
 
     print("\nPer-Category Accuracy:")
     for cat, stats in sorted(summary["per_category_accuracy"].items()):
@@ -126,6 +218,7 @@ def run_benchmark(
     delay: Optional[float] = None,
     retry_delay: Optional[float] = None,
     timeout: Optional[float] = None,
+    label: Optional[str] = None,
 ) -> dict:
     resolved_claims_path = (
         claims_path
@@ -146,6 +239,7 @@ def run_benchmark(
         else float(os.getenv("BENCHMARK_RETRY_DELAY", "5"))
     )
     resolved_timeout = float(timeout) if timeout is not None else float(os.getenv("BENCHMARK_TIMEOUT", "90"))
+    resolved_label = label or os.getenv("BENCHMARK_LABEL", "default")
 
     claims = load_claims(resolved_claims_path)
     results: list[dict] = []
@@ -169,6 +263,7 @@ def run_benchmark(
             predicted = data.get("verdict", "ERROR")
             papers = data.get("papers") or []
             top_sim = papers[0].get("similarity", 0.0) if papers and isinstance(papers[0], dict) else 0.0
+            meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
             row = {
                 "id": item.get("id", index + 1),
                 "claim": claim_text,
@@ -180,6 +275,7 @@ def run_benchmark(
                 "top_similarity": top_sim,
                 "time_seconds": elapsed,
                 "cached": bool(data.get("cached", False)),
+                "rewritten_queries": meta.get("rewritten_queries"),
             }
             print(f"  -> {predicted} (expected {expected}, conf={row['confidence']}) in {elapsed}s")
         else:
@@ -194,14 +290,21 @@ def run_benchmark(
                 "top_similarity": 0.0,
                 "time_seconds": elapsed,
                 "cached": False,
+                "rewritten_queries": None,
             }
 
         results.append(row)
         if index < len(claims) - 1 and resolved_delay > 0:
             time.sleep(resolved_delay)
 
-    summary = compute_summary(results, resolved_baseline, resolved_api_url)
-    payload = {"summary": summary, "results": results}
+    summary = compute_summary(
+        results,
+        resolved_baseline,
+        resolved_api_url,
+        config_label=resolved_label,
+        claims_path=resolved_claims_path,
+    )
+    payload = {"CONFIG": resolved_label, "summary": summary, "results": results}
 
     with open(resolved_output_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
@@ -210,8 +313,26 @@ def run_benchmark(
     return payload
 
 
-def main() -> int:
-    payload = run_benchmark()
+def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--label", default=None)
+    parser.add_argument("--claims", default=None)
+    parser.add_argument("--output", default=None)
+    parser.add_argument("--api-url", default=None)
+    parser.add_argument("--baseline", type=float, default=None)
+    args, _ = parser.parse_known_args(argv)
+    return args
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    args = parse_args(argv)
+    payload = run_benchmark(
+        claims_path=args.claims,
+        output_path=args.output,
+        api_url=args.api_url,
+        baseline_accuracy=args.baseline,
+        label=args.label,
+    )
     summary = payload["summary"]
     if summary["overall_accuracy"] < summary["baseline_accuracy"]:
         print(

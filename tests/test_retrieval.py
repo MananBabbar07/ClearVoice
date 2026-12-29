@@ -96,3 +96,100 @@ def test_fetch_abstracts_live_empty_and_error(mock_entrez):
     assert retrieval.fetch_abstracts_live([]) == []
     mock_entrez.efetch.side_effect = RuntimeError("fetch failure")
     assert retrieval.fetch_abstracts_live(["123"]) == []
+
+
+def test_search_pubmed_queries_dedupe_order_and_cap(monkeypatch):
+    responses = {
+        "q1": [str(i) for i in range(1, 21)],
+        "q2": ["5", "10"] + [str(i) for i in range(21, 36)],
+        "q3": ["100", "101"],
+    }
+    monkeypatch.setattr(retrieval, "search_pubmed_live", lambda q, max_results=20: responses[q])
+
+    pmids = retrieval.search_pubmed_queries(["q1", " ", "q2", "q3"], max_results_per_query=20, max_candidates=30)
+    assert len(pmids) == 30
+    assert pmids[:5] == ["1", "2", "3", "4", "5"]
+    assert pmids[20:] == [str(i) for i in range(21, 31)]
+    assert len(set(pmids)) == 30
+
+
+def test_reranker_ordering_override_and_flag_off(
+    monkeypatch, mock_entrez, mock_sentence_transformer, mock_cross_encoder
+):
+    mock_cls, mock_model = mock_cross_encoder
+    monkeypatch.setenv("SIM_THRESHOLD", "0.10")
+    monkeypatch.setenv("RERANK", "1")
+    monkeypatch.setenv("RERANK_MODEL", "custom/reranker")
+
+    long_abs = "Clinical evidence text " * 10
+    mock_entrez.esearch.return_value = MagicMock()
+    mock_entrez.efetch.return_value = MagicMock()
+    mock_entrez.read.side_effect = [
+        {"IdList": ["1", "2", "3"]},
+        {
+            "PubmedArticle": [
+                _pubmed_article("1", long_abs + " A", ["Review"]),
+                _pubmed_article("2", long_abs + " B", ["Meta-Analysis"]),
+                _pubmed_article("3", long_abs + " C", ["Clinical Trial"]),
+            ]
+        },
+    ]
+
+    def encode_side_effect(text_or_list, **kwargs):
+        if isinstance(text_or_list, list):
+            return np.array([[1.0, 0.0], [0.9, 0.43], [0.8, 0.6]])
+        return np.array([1.0, 0.0])
+
+    mock_sentence_transformer.encode.side_effect = encode_side_effect
+    mock_model.predict.side_effect = lambda pairs: [0.1, 2.5, -0.4]
+
+    reranked = retrieval.get_similar_papers("test claim", top_k=5)
+    assert mock_cls.call_count == 1
+    assert mock_cls.call_args.args[0] == "custom/reranker"
+    assert [p["pmid"] for p in reranked] == ["2", "1", "3"]
+    assert reranked[0]["rerank_score"] == 2.5
+    assert "similarity" in reranked[0]
+
+    monkeypatch.setenv("RERANK", "0")
+    mock_entrez.read.side_effect = [
+        {"IdList": ["1", "2"]},
+        {
+            "PubmedArticle": [
+                _pubmed_article("1", long_abs + " A", ["Review"]),
+                _pubmed_article("2", long_abs + " B", ["Meta-Analysis"]),
+            ]
+        },
+    ]
+    mock_sentence_transformer.encode.side_effect = lambda text_or_list, **kwargs: (
+        np.array([[1.0, 0.0], [0.7, 0.71]]) if isinstance(text_or_list, list) else np.array([1.0, 0.0])
+    )
+    no_rerank = retrieval.get_similar_papers("test claim", top_k=5)
+    assert [p["pmid"] for p in no_rerank] == ["1", "2"]
+    assert "rerank_score" not in no_rerank[0]
+    assert mock_cls.call_count == 1
+
+
+def test_reranker_load_failure_falls_back_to_cosine_order(monkeypatch, mock_entrez, mock_sentence_transformer):
+    monkeypatch.setenv("SIM_THRESHOLD", "0.10")
+    monkeypatch.setenv("RERANK", "1")
+    monkeypatch.setattr("sentence_transformers.CrossEncoder", MagicMock(side_effect=RuntimeError("load failed")))
+
+    long_abs = "Abstract content " * 10
+    mock_entrez.esearch.return_value = MagicMock()
+    mock_entrez.efetch.return_value = MagicMock()
+    mock_entrez.read.side_effect = [
+        {"IdList": ["10", "20"]},
+        {
+            "PubmedArticle": [
+                _pubmed_article("10", long_abs, ["Review"]),
+                _pubmed_article("20", long_abs, ["Meta-Analysis"]),
+            ]
+        },
+    ]
+    mock_sentence_transformer.encode.side_effect = lambda text_or_list, **kwargs: (
+        np.array([[0.6, 0.8], [1.0, 0.0]]) if isinstance(text_or_list, list) else np.array([1.0, 0.0])
+    )
+
+    papers = retrieval.get_similar_papers("claim", top_k=5)
+    assert [p["pmid"] for p in papers] == ["20", "10"]
+    assert "rerank_score" not in papers[0]

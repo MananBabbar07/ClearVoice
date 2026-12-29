@@ -6,9 +6,10 @@
 |--------|-------|
 | Total papers ingested | 12,887 |
 | Search topics | 27 |
-| Embedding model | NeuML/pubmedbert-base-embeddings (768d) |
-| LLM | Groq llama-3.3-70b-versatile |
-| Database | Supabase (pgvector, IVFFlat lists=50) |
+| Embedding model | NeuML/pubmedbert-base-embeddings (768-d) |
+| LLM | Groq (`openai/gpt-oss-120b` → `openai/gpt-oss-20b`; Judge: `openai/gpt-oss-20b` → `openai/gpt-oss-120b`) |
+| Retrieval | Live PubMed via Biopython Entrez |
+| Deployment | Hugging Face Spaces (backend), Vercel (frontend), Upstash Redis |
 | Cache | Upstash Redis (24hr TTL) |
 
 ## Performance History
@@ -211,4 +212,46 @@ ClearVoice evaluates on the **validation split** of the `claims` config (the tes
 | **TRUE** | TBD | TBD | TBD | TBD | TBD |
 | **FALSE** | TBD | TBD | TBD | TBD | TBD |
 | **INSUFFICIENT EVIDENCE** | TBD | TBD | TBD | TBD | TBD |
+
+## Ablation & Upgraded Metrics Template
+
+Headline metrics are reported strictly on external datasets (`benchmark_scifact.json` and `benchmark_pubhealth.json`). `benchmark_claims.json` is tracked separately as **curated (internal)** and excluded from headline numbers.
+
+Run all 4 configurations with:
+
+```bash
+python scripts/ablation.py --output ablation_results.json --markdown ABLATION.md
+```
+
+### Headline External Benchmarks
+
+| Config | `QUERY_REWRITE` | `RERANK` | Dataset | Accuracy (95% Wilson CI) | Macro-F1 | Abstention Rate | p50 Latency (s) | p95 Latency (s) | Cached / Uncached |
+|--------|-----------------|----------|---------|--------------------------|----------|-----------------|-----------------|-----------------|-------------------|
+| `baseline` | `0` | `0` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `rewrite_only` | `1` | `0` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `rerank_only` | `0` | `1` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `both` | `1` | `1` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `baseline` | `0` | `0` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `rewrite_only` | `1` | `0` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `rerank_only` | `0` | `1` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| `both` | `1` | `1` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+
+### Per-Class Precision / Recall / F1 Template
+
+| Config | Dataset | Class | Precision | Recall | F1 | Support |
+|--------|---------|-------|-----------|--------|----|---------|
+| `TBD` | `benchmark_scifact.json` | `TRUE` | TBD | TBD | TBD | 20 |
+| `TBD` | `benchmark_scifact.json` | `FALSE` | TBD | TBD | TBD | 20 |
+| `TBD` | `benchmark_scifact.json` | `INSUFFICIENT EVIDENCE` | TBD | TBD | TBD | 20 |
+| `TBD` | `benchmark_pubhealth.json` | `TRUE` | TBD | TBD | TBD | 14 |
+| `TBD` | `benchmark_pubhealth.json` | `FALSE` | TBD | TBD | TBD | 14 |
+| `TBD` | `benchmark_pubhealth.json` | `MISLEADING` | TBD | TBD | TBD | 14 |
+| `TBD` | `benchmark_pubhealth.json` | `INSUFFICIENT EVIDENCE` | TBD | TBD | TBD | 14 |
+
+### Curated (Internal) — Excluded from Headline Numbers
+
+| Config | Dataset | Accuracy (95% Wilson CI) | Macro-F1 | Abstention Rate | p95 Latency (s) |
+|--------|---------|--------------------------|----------|-----------------|-----------------|
+| `baseline` | `benchmark_claims.json` (curated (internal)) | TBD | TBD | TBD | TBD |
+| `both` | `benchmark_claims.json` (curated (internal)) | TBD | TBD | TBD | TBD |
 

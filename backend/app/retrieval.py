@@ -2,11 +2,11 @@ import logging
 import os
 import threading
 import time
+from typing import Optional
 
 import numpy as np
 from Bio import Entrez
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
 
 load_dotenv()
 
@@ -17,10 +17,13 @@ ncbi_api_key = os.getenv("NCBI_API_KEY")
 if ncbi_api_key:
     Entrez.api_key = ncbi_api_key
 
-model = SentenceTransformer("NeuML/pubmedbert-base-embeddings")
+model = None
+_reranker = None
+_reranker_model_name = None
 
 _entrez_lock = threading.Lock()
 _embed_lock = threading.Lock()
+_reranker_lock = threading.Lock()
 _last_entrez_call = 0.0
 _entrez_min_interval = 0.11 if ncbi_api_key else 0.35
 
@@ -33,6 +36,36 @@ TARGET_STUDY_TYPES = [
     "Case Reports",
     "Observational Study",
 ]
+
+
+def _flag_enabled(name: str, default: str = "1") -> bool:
+    return os.getenv(name, default).strip().lower() not in ("0", "false", "no", "off")
+
+
+def _get_embedder():
+    global model
+    with _embed_lock:
+        if model is None:
+            from sentence_transformers import SentenceTransformer
+
+            model = SentenceTransformer("NeuML/pubmedbert-base-embeddings")
+        return model
+
+
+def _get_reranker(model_name: str):
+    global _reranker, _reranker_model_name
+    with _reranker_lock:
+        if _reranker is None or _reranker_model_name != model_name:
+            import torch
+            from sentence_transformers import CrossEncoder
+
+            _reranker = CrossEncoder(
+                model_name,
+                device="cpu",
+                default_activation_function=torch.nn.Identity(),
+            )
+            _reranker_model_name = model_name
+        return _reranker
 
 
 def map_study_type(publication_types: list) -> str:
@@ -91,6 +124,27 @@ def search_pubmed_live(query: str, max_results: int = 20) -> list:
         return []
 
 
+def search_pubmed_queries(
+    queries: list[str],
+    max_results_per_query: int = 20,
+    max_candidates: int = 30,
+) -> list[str]:
+    merged: list[str] = []
+    seen = set()
+    for query in queries:
+        q = query.strip() if isinstance(query, str) else ""
+        if not q:
+            continue
+        for pmid in search_pubmed_live(q, max_results=max_results_per_query):
+            pmid_str = str(pmid)
+            if pmid_str not in seen:
+                seen.add(pmid_str)
+                merged.append(pmid_str)
+                if len(merged) >= max_candidates:
+                    return merged
+    return merged
+
+
 def fetch_abstracts_live(pmids: list) -> list:
     if not pmids:
         return []
@@ -137,16 +191,40 @@ def fetch_abstracts_live(pmids: list) -> list:
         return []
 
 
-def get_similar_papers(claim: str, top_k: int = 5) -> list:
+def _rerank_papers(claim: str, candidates: list) -> list:
+    model_name = os.getenv("RERANK_MODEL", "ncbi/MedCPT-Cross-Encoder")
+    try:
+        reranker = _get_reranker(model_name)
+        pairs = [(claim, paper["abstract"]) for paper in candidates]
+        scores = reranker.predict(pairs)
+        if len(scores) != len(candidates):
+            raise ValueError("Reranker returned mismatched score count")
+        reranked = []
+        for paper, score in zip(candidates, scores):
+            entry = dict(paper)
+            entry["rerank_score"] = round(float(score), 4)
+            reranked.append(entry)
+        reranked.sort(key=lambda x: x["rerank_score"], reverse=True)
+        return reranked
+    except Exception as e:
+        logger.warning("[Rerank] Reranker failed (%s), falling back to cosine order: %s", model_name, e)
+        return candidates
+
+
+def get_similar_papers(claim: str, top_k: int = 5, queries: Optional[list[str]] = None) -> list:
     try:
         sim_threshold = float(os.getenv("SIM_THRESHOLD", "0.30"))
     except ValueError:
         sim_threshold = 0.30
 
+    embedder = _get_embedder()
     with _embed_lock:
-        claim_embedding = model.encode(claim).tolist()
+        claim_embedding = embedder.encode(claim).tolist()
 
-    pmids = search_pubmed_live(claim, max_results=20)
+    if queries:
+        pmids = search_pubmed_queries(queries, max_results_per_query=20, max_candidates=30)
+    else:
+        pmids = search_pubmed_live(claim, max_results=20)
 
     if not pmids:
         return []
@@ -158,7 +236,7 @@ def get_similar_papers(claim: str, top_k: int = 5) -> list:
 
     abstracts = [p["abstract"] for p in papers]
     with _embed_lock:
-        embeddings = model.encode(abstracts, batch_size=16).tolist()
+        embeddings = embedder.encode(abstracts, batch_size=16).tolist()
 
     scored = []
     for paper, embedding in zip(papers, embeddings):
@@ -177,6 +255,8 @@ def get_similar_papers(claim: str, top_k: int = 5) -> list:
         len(scored),
         sim_threshold,
     )
+    if filtered and _flag_enabled("RERANK"):
+        filtered = _rerank_papers(claim, filtered)
     return filtered[:top_k]
 
 

@@ -1,16 +1,20 @@
+import hashlib
 import json
 import logging
 import os
 import re
+import secrets
 import string
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
+from typing import Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
 
 import redis
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -19,18 +23,42 @@ load_dotenv(override=True)
 from agents.decomposer import decompose_claim
 from agents.explainer import explain_verdict
 from agents.judge import judge_papers
+from agents.query_rewriter import rewrite_query
 from retrieval import get_similar_papers
 from verify import get_verdict
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+DISCLAIMER = "Not medical advice. Research tool only."
+CACHE_TTL = 60 * 60 * 24
+
+
+def parse_allowed_origins(raw: str, env: str) -> list:
+    origins = [origin.strip() for origin in (raw or "").split(",") if origin.strip()]
+    if origins:
+        return origins
+    if (env or "").strip().lower() == "dev":
+        return ["http://localhost:5173"]
+    logger.warning("[CORS] ALLOWED_ORIGINS not set; allowing no cross-origin requests.")
+    return []
+
+
+def parse_api_keys(raw: str) -> set:
+    return {key.strip() for key in (raw or "").split(",") if key.strip()}
+
+
+def parse_rate_limit(raw: str, default: int = 10) -> int:
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return default
+    return value if value > 0 else default
+
+
 app = FastAPI(title="ClearVoice API", version="2.0.0")
 
-allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
-allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
-if not allowed_origins:
-    allowed_origins = ["*"]
+allowed_origins = parse_allowed_origins(os.getenv("ALLOWED_ORIGINS", ""), os.getenv("ENV", ""))
 
 app.add_middleware(
     CORSMiddleware,
@@ -38,6 +66,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+api_keys = parse_api_keys(os.getenv("API_KEYS", ""))
+if not api_keys:
+    logger.warning("[ClientKey] API_KEYS not set, running in open dev mode.")
+
+rate_limit_per_min = parse_rate_limit(os.getenv("RATE_LIMIT_PER_MIN", "10"))
 
 
 def init_redis_cache():
@@ -59,11 +93,59 @@ def init_redis_cache():
 
 cache = init_redis_cache()
 
-CACHE_TTL = 60 * 60 * 24
-
 
 class ClaimRequest(BaseModel):
     claim: str
+
+
+def authenticate_request(raw_key: Optional[str]) -> Optional[str]:
+    provided = raw_key.strip() if isinstance(raw_key, str) and raw_key.strip() else None
+    if not api_keys:
+        return provided
+    if not provided or not any(secrets.compare_digest(provided, valid_key) for valid_key in api_keys):
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
+    return provided
+
+
+def attach_disclaimer(payload: dict) -> dict:
+    meta = payload.get("meta")
+    if not isinstance(meta, dict):
+        meta = {}
+    meta["disclaimer"] = DISCLAIMER
+    payload["meta"] = meta
+    return payload
+
+
+def enforce_rate_limit(http_request: Request, api_key: Optional[str]) -> None:
+    if cache is None:
+        logger.warning("[RateLimit] Redis unavailable, failing open.")
+        return
+    if api_key:
+        digest = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16]
+        identifier = f"key:{digest}"
+    else:
+        forwarded_for = http_request.headers.get("X-Forwarded-For", "")
+        first_ip = forwarded_for.split(",")[0].strip() if forwarded_for else ""
+        client_host = first_ip or (http_request.client.host if http_request.client else "unknown")
+        identifier = f"ip:{client_host}"
+    now = int(time.time())
+    window = now // 60
+    retry_after = max(1, 60 - (now % 60))
+    rl_key = f"rl:{identifier}:{window}"
+    try:
+        pipe = cache.pipeline(transaction=True)
+        pipe.set(rl_key, 0, ex=60, nx=True)
+        pipe.incr(rl_key)
+        _, count = pipe.execute()
+    except Exception as e:
+        logger.warning("[RateLimit] Redis error, failing open: %s", e)
+        return
+    if count > rate_limit_per_min:
+        raise HTTPException(
+            status_code=429,
+            detail="Rate limit exceeded",
+            headers={"Retry-After": str(retry_after)},
+        )
 
 
 def normalize_cache_key(claim: str) -> str:
@@ -81,9 +163,14 @@ def safe_float(value, default: float = 0.0) -> float:
         return default
 
 
+def flag_enabled(name: str, default: str = "1") -> bool:
+    return os.getenv(name, default).strip().lower() not in ("0", "false", "no", "off")
+
+
 def format_papers(papers: list) -> list:
-    return [
-        {
+    formatted = []
+    for p in papers:
+        entry = {
             "pmid": p["pmid"],
             "title": p["title"],
             "journal": p["journal"],
@@ -92,8 +179,10 @@ def format_papers(papers: list) -> list:
             "study_type": p.get("study_type", "Other"),
             "publication_types": p.get("publication_types", []),
         }
-        for p in papers
-    ]
+        if "rerank_score" in p:
+            entry["rerank_score"] = round(float(p["rerank_score"]), 4)
+        formatted.append(entry)
+    return formatted
 
 
 def determine_final_verdict(verdict: dict, judge_result: dict) -> dict:
@@ -163,7 +252,10 @@ def health():
 
 
 @app.post("/verify")
-def verify_claim(request: ClaimRequest):
+def verify_claim(request: ClaimRequest, http_request: Request):
+    authenticated_key = authenticate_request(http_request.headers.get("X-API-Key"))
+    enforce_rate_limit(http_request, authenticated_key)
+
     claim = request.claim.strip()
 
     if not claim:
@@ -177,23 +269,49 @@ def verify_claim(request: ClaimRequest):
             if cached:
                 result = json.loads(cached)
                 result["cached"] = True
-                return result
+                return attach_disclaimer(result)
         except Exception as e:
             logger.warning("[Redis] Cache read failed, skipping cache: %s", e)
 
-    if " and " in claim.lower() or " or " in claim.lower():
-        decomposition = decompose_claim(claim)
+    if len(claim.split()) > 8:
+        decomposition = dict(decompose_claim(claim))
     else:
-        decomposition = {"is_complex": False, "sub_claims": [claim], "original_claim": claim, "model_used": None}
+        decomposition = {
+            "is_complex": False,
+            "sub_claims": [claim],
+            "original_claim": claim,
+            "model_used": None,
+        }
 
     decomposer_model = decomposition.pop("model_used", None)
-    sub_claims = [sc.strip() for sc in (decomposition.get("sub_claims") or [claim]) if sc and sc.strip()][:3]
-    if not sub_claims:
-        sub_claims = [claim]
+    raw_sub_claims = [
+        sc.strip() for sc in (decomposition.get("sub_claims") or [claim]) if isinstance(sc, str) and sc.strip()
+    ]
+    if not raw_sub_claims:
+        raw_sub_claims = [claim]
+    truncated_sub_claims = raw_sub_claims[3:]
+    sub_claims = raw_sub_claims[:3]
     decomposition["sub_claims"] = sub_claims
+    truncation_note = ""
+    if truncated_sub_claims:
+        skipped = "; ".join(truncated_sub_claims)
+        truncation_note = (
+            f" Note: Claim produced {len(raw_sub_claims)} sub-claims; evaluated first 3 and skipped: {skipped}."
+        )
+
+    use_query_rewrite = flag_enabled("QUERY_REWRITE")
+
+    def _retrieve_for_subclaim(sc: str):
+        if use_query_rewrite:
+            rewritten = rewrite_query(sc).get("queries") or [sc]
+            return rewritten, get_similar_papers(sc, queries=rewritten)
+        return [sc], get_similar_papers(sc)
 
     with ThreadPoolExecutor(max_workers=3) as retrieval_executor:
-        papers_by_idx = list(retrieval_executor.map(get_similar_papers, sub_claims))
+        retrieval_results = list(retrieval_executor.map(_retrieve_for_subclaim, sub_claims))
+
+    rewritten_queries = [item[0] for item in retrieval_results]
+    papers_by_idx = [item[1] for item in retrieval_results]
 
     verdict_futures = {}
     judge_futures = {}
@@ -243,10 +361,21 @@ def verify_claim(request: ClaimRequest):
         })
 
     if all(not p for p in papers_by_idx):
-        return {
+        meta = {
+            "rewritten_queries": rewritten_queries,
+            "model_used": {
+                "decomposer": decomposer_model,
+                "verdict": verdict_models,
+                "judge": judge_models,
+                "explainer": None,
+            },
+        }
+        if truncated_sub_claims:
+            meta["truncated_sub_claims"] = truncated_sub_claims
+        return attach_disclaimer({
             "verdict": "INSUFFICIENT EVIDENCE",
             "confidence": 0.0,
-            "explanation": "No relevant peer-reviewed studies found for this claim.",
+            "explanation": "No relevant peer-reviewed studies found for this claim." + truncation_note,
             "citations": [],
             "papers": [],
             "judge": {},
@@ -256,15 +385,8 @@ def verify_claim(request: ClaimRequest):
             "takeaway": "Consult a medical professional for guidance.",
             "evidence_strength": "Insufficient",
             "cached": False,
-            "meta": {
-                "model_used": {
-                    "decomposer": decomposer_model,
-                    "verdict": verdict_models,
-                    "judge": judge_models,
-                    "explainer": None,
-                }
-            },
-        }
+            "meta": meta,
+        })
 
     overall_verdict, overall_confidence, unverified_note = aggregate_sub_results(sub_results)
 
@@ -277,10 +399,10 @@ def verify_claim(request: ClaimRequest):
         combined_explanation = " | ".join(
             f"{sr['sub_claim']} -> {sr['verdict']}: {sub_verdicts_full[i].get('explanation', '')}"
             for i, sr in enumerate(sub_results)
-        ) + unverified_note
+        ) + unverified_note + truncation_note
         primary_explanation = combined_explanation
     else:
-        combined_explanation = primary_verdict.get("explanation", "")
+        combined_explanation = primary_verdict.get("explanation", "") + truncation_note
         primary_explanation = combined_explanation
 
     explanation_result = explain_verdict(
@@ -291,6 +413,18 @@ def verify_claim(request: ClaimRequest):
         judge_result=primary_judge,
     )
     explainer_model = explanation_result.pop("model_used", None)
+
+    meta = {
+        "rewritten_queries": rewritten_queries,
+        "model_used": {
+            "decomposer": decomposer_model,
+            "verdict": verdict_models,
+            "judge": judge_models,
+            "explainer": explainer_model,
+        },
+    }
+    if truncated_sub_claims:
+        meta["truncated_sub_claims"] = truncated_sub_claims
 
     response_payload = {
         "verdict": overall_verdict,
@@ -305,14 +439,7 @@ def verify_claim(request: ClaimRequest):
         "takeaway": explanation_result.get("takeaway", ""),
         "evidence_strength": explanation_result.get("evidence_strength", ""),
         "cached": False,
-        "meta": {
-            "model_used": {
-                "decomposer": decomposer_model,
-                "verdict": verdict_models,
-                "judge": judge_models,
-                "explainer": explainer_model,
-            }
-        },
+        "meta": meta,
     }
 
     if (
@@ -326,4 +453,4 @@ def verify_claim(request: ClaimRequest):
         except Exception as e:
             logger.warning("[Redis] Cache write failed, skipping cache: %s", e)
 
-    return response_payload
+    return attach_disclaimer(response_payload)

@@ -1,7 +1,7 @@
 import json
 
 import verify
-from agents import decomposer, explainer, judge
+from agents import decomposer, explainer, judge, query_rewriter
 
 
 def test_judge_papers_positional_injection_and_validation(mock_call_groq):
@@ -80,9 +80,21 @@ def test_verify_and_agents_extract_json_and_fallbacks(mock_call_groq):
     dec_ok = decomposer.decompose_claim("a and b")
     assert dec_ok["is_complex"] is True
     assert dec_ok["model_used"] == "m-dec"
+    sent_prompt = mock_call_groq.call_args.args[0]
+    assert "salt and pepper" in sent_prompt
+    assert "independent assertions" in sent_prompt
+
+    mock_call_groq.return_value = (
+        '{"is_complex": false, "sub_claims": ["salt", "pepper"], "original_claim": "salt and pepper help"}',
+        "m-dec",
+    )
+    dec_simple = decomposer.decompose_claim("salt and pepper help")
+    assert dec_simple["is_complex"] is False
+    assert dec_simple["sub_claims"] == ["salt and pepper help"]
 
     mock_call_groq.return_value = ("not json", None)
     dec_fallback = decomposer.decompose_claim("simple claim")
+    assert dec_fallback["is_complex"] is False
     assert dec_fallback["sub_claims"] == ["simple claim"]
 
     mock_call_groq.return_value = (
@@ -96,3 +108,29 @@ def test_verify_and_agents_extract_json_and_fallbacks(mock_call_groq):
     mock_call_groq.return_value = ("bad", None)
     exp_fallback = explainer.explain_verdict("claim", "TRUE", 0.9, "Tech exp", {})
     assert exp_fallback["plain_english"] == "Tech exp"
+
+
+def test_query_rewriter_success_validation_and_fallbacks(mock_call_groq):
+    mock_call_groq.return_value = (
+        json.dumps({"queries": ["q1 boolean", "q2 broad", "q2 broad"]}),
+        "openai/gpt-oss-120b",
+    )
+    ok = query_rewriter.rewrite_query("vitamin C prevents colds")
+    assert ok["queries"] == ["q1 boolean", "q2 broad"]
+    assert ok["model_used"] == "openai/gpt-oss-120b"
+
+    validator = mock_call_groq.call_args.kwargs["validator"]
+    assert validator(json.dumps({"queries": ["a", "b", "c"]})) is True
+    assert validator(json.dumps({"queries": []})) is False
+    assert validator(json.dumps({"queries": ["a", "b", "c", "d"]})) is False
+    assert validator(json.dumps({"queries": ["  "]})) is False
+    assert validator("not json") is False
+
+    mock_call_groq.return_value = ("malformed", "openai/gpt-oss-20b")
+    malformed = query_rewriter.rewrite_query("original sub claim")
+    assert malformed["queries"] == ["original sub claim"]
+
+    mock_call_groq.side_effect = RuntimeError("groq failure")
+    failed = query_rewriter.rewrite_query("fallback sub claim")
+    assert failed["queries"] == ["fallback sub claim"]
+    assert failed["model_used"] is None

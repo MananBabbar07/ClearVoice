@@ -6,6 +6,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import benchmark
+from scripts import ablation
 
 
 def test_benchmark_claims_schema_and_constraints():
@@ -94,16 +95,23 @@ def test_benchmark_dry_run_against_mock_http_server(monkeypatch):
         monkeypatch.setenv("BENCHMARK_RETRY_DELAY", "0")
         monkeypatch.setenv("BASELINE_ACCURACY", "60")
 
-        exit_ok = benchmark.main()
+        exit_ok = benchmark.main(["--label", "baseline"])
         assert exit_ok == 0
         assert os.path.exists(output_path)
 
         with open(output_path, encoding="utf-8") as f:
             report = json.load(f)
+        assert report["CONFIG"] == "baseline"
         summary = report["summary"]
+        assert summary["CONFIG"] == "baseline"
         assert summary["total"] == 3
         assert summary["correct"] == 2
         assert summary["overall_accuracy"] == 66.67
+        assert summary["wilson_ci_95"] == benchmark.wilson_ci(2, 3)
+        assert summary["abstention_rate"] == 0.0
+        assert summary["cache_counts"] == {"cached": 1, "uncached": 2}
+        assert "macro_f1" in summary
+        assert "per_class_metrics" in summary
         assert summary["per_category_accuracy"]["true"]["accuracy"] == 100.0
         assert summary["per_category_accuracy"]["false"]["accuracy"] == 0.0
         assert summary["confusion_matrix"]["FALSE"]["TRUE"] == 1
@@ -111,9 +119,71 @@ def test_benchmark_dry_run_against_mock_http_server(monkeypatch):
         assert len(report["results"]) == 3
 
         monkeypatch.setenv("BASELINE_ACCURACY", "80")
-        exit_fail = benchmark.main()
+        exit_fail = benchmark.main(["--label", "baseline"])
         assert exit_fail == 1
     finally:
         server.shutdown()
         server.server_close()
         shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def test_wilson_ci_known_values():
+    assert benchmark.wilson_ci(0, 0) == {"lower": 0.0, "upper": 0.0}
+    assert benchmark.wilson_ci(9, 10) == {"lower": 59.58, "upper": 98.21}
+    assert benchmark.wilson_ci(50, 100) == {"lower": 40.38, "upper": 59.62}
+
+
+def test_per_class_metrics_and_macro_f1_on_fixed_matrix():
+    matrix = {
+        "TRUE": {"TRUE": 8, "FALSE": 2, "MISLEADING": 0, "INSUFFICIENT EVIDENCE": 0, "ERROR": 0},
+        "FALSE": {"TRUE": 1, "FALSE": 7, "MISLEADING": 0, "INSUFFICIENT EVIDENCE": 2, "ERROR": 0},
+        "MISLEADING": {"TRUE": 0, "FALSE": 0, "MISLEADING": 0, "INSUFFICIENT EVIDENCE": 0, "ERROR": 0},
+        "INSUFFICIENT EVIDENCE": {"TRUE": 1, "FALSE": 1, "MISLEADING": 0, "INSUFFICIENT EVIDENCE": 8, "ERROR": 0},
+    }
+    metrics = benchmark.compute_classification_metrics(matrix)
+    assert metrics["per_class"]["TRUE"] == {"precision": 0.8, "recall": 0.8, "f1": 0.8, "support": 10}
+    assert metrics["per_class"]["FALSE"] == {"precision": 0.7, "recall": 0.7, "f1": 0.7, "support": 10}
+    assert metrics["per_class"]["INSUFFICIENT EVIDENCE"] == {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 10,
+    }
+    assert metrics["per_class"]["MISLEADING"]["support"] == 0
+    assert metrics["macro_f1"] == round((0.8 + 0.7 + 0.8) / 3.0, 4)
+
+
+def test_ablation_markdown_excludes_internal_dataset_from_headline():
+    assert benchmark.classify_dataset("benchmark_claims.json") == "curated (internal)"
+    assert benchmark.classify_dataset("benchmark_scifact.json") == "external"
+
+    runs = [
+        {
+            "CONFIG": "baseline",
+            "dataset": "benchmark_scifact.json",
+            "dataset_type": "external",
+            "overall_accuracy": 70.0,
+            "wilson_ci_95": {"lower": 57.5, "upper": 80.1},
+            "macro_f1": 0.69,
+            "abstention_rate": 10.0,
+            "latency_seconds": {"p95": 8.5},
+            "cache_counts": {"cached": 0, "uncached": 60},
+        },
+        {
+            "CONFIG": "baseline",
+            "dataset": "benchmark_claims.json",
+            "dataset_type": "curated (internal)",
+            "overall_accuracy": 90.0,
+            "wilson_ci_95": {"lower": 78.6, "upper": 95.7},
+            "macro_f1": 0.89,
+            "abstention_rate": 2.0,
+            "latency_seconds": {"p95": 7.1},
+            "cache_counts": {"cached": 0, "uncached": 50},
+        },
+    ]
+    md = ablation.render_ablation_markdown(runs)
+    headline_part, internal_part = md.split("## Curated (Internal)")
+    assert "benchmark_scifact.json" in headline_part
+    assert "benchmark_claims.json" not in headline_part.split("Curated")[0].split("|--------|")[-1]
+    assert "benchmark_claims.json" in internal_part
+    assert "curated (internal)" in internal_part

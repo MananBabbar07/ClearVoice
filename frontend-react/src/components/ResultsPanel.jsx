@@ -9,6 +9,7 @@ import {
   BookOpen,
 } from "lucide-react"
 import VerdictBadge from "./VerdictBadge"
+import { DISCLAIMER } from "../constants"
 
 function StanceDot({ stance }) {
   const cls =
@@ -106,6 +107,8 @@ export default function ResultsPanel({ result, expandedPapers, onTogglePaper }) 
             <p><strong>Takeaway.</strong> {result.takeaway}</p>
           </div>
         )}
+
+        <p className="results-disclaimer">{result.meta?.disclaimer || DISCLAIMER}</p>
       </div>
 
       <details className="results-card results-details">

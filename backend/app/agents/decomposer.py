@@ -25,8 +25,8 @@ def extract_json(raw: str) -> dict:
 
 def decompose_claim(claim: str) -> dict:
     prompt = (
-        "You are a medical claim analyzer. Break down the following health claim into simple sub-claims "
-        "if it contains multiple assertions."
+        "You are a medical claim analyzer. Break down the following health claim into separate sub-claims "
+        "only if it contains independent assertions that could have different truth values."
         f"""
 
 CLAIM: "{claim}"
@@ -39,16 +39,23 @@ Respond in this exact JSON format:
 }}
 
 Rules:
-- If claim is simple (one assertion) → is_complex: false, sub_claims contains only the original claim
-- If claim has multiple assertions → is_complex: true, break into individual sub-claims
-- Maximum 4 sub-claims
+- Split ONLY when the claim contains two or more independent assertions that could be true or false separately.
+- Do NOT split noun lists such as "salt and pepper" or "vitamins A and C".
+- Do NOT split a single assertion with a compound subject or object such as "Doctors and nurses recommend handwashing".
+- If there is only one assertion -> is_complex: false and sub_claims must contain only the original claim.
+- If there are independent assertions -> is_complex: true and list each standalone sub-claim.
 
 Respond with JSON only. No extra text, no markdown formatting, no backticks."""
     )
 
     raw, model_used = call_groq(prompt, response_format={"type": "json_object"})
     result = extract_json(raw)
-    if result is not None:
+    if isinstance(result, dict):
+        sub_claims = result.get("sub_claims")
+        if not isinstance(sub_claims, list) or not sub_claims or not result.get("is_complex"):
+            result["is_complex"] = False
+            result["sub_claims"] = [claim]
+        result["original_claim"] = claim
         result["model_used"] = model_used
         return result
 
@@ -56,7 +63,7 @@ Respond with JSON only. No extra text, no markdown formatting, no backticks."""
         "is_complex": False,
         "sub_claims": [claim],
         "original_claim": claim,
-        "model_used": model_used
+        "model_used": model_used,
     }
 
 

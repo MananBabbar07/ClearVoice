@@ -8,7 +8,7 @@ import ResultsPanel from "./components/ResultsPanel"
 import AboutSection from "./sections/AboutSection"
 import FoundersSection from "./sections/FoundersSection"
 import ContactSection from "./sections/ContactSection"
-import { API_URL } from "./constants"
+import { API_KEY, API_URL } from "./constants"
 import "./App.css"
 
 export default function App() {
@@ -26,7 +26,8 @@ export default function App() {
     setExpandedPapers({})
 
     try {
-      const response = await axios.post(`${API_URL}/verify`, { claim }, { timeout: 90000 })
+      const headers = API_KEY ? { "X-API-Key": API_KEY } : {}
+      const response = await axios.post(`${API_URL}/verify`, { claim }, { headers, timeout: 90000 })
       setResult(response.data)
     } catch {
       setError("Failed to connect to API. Please try again.")

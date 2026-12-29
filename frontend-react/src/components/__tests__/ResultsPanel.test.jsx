@@ -27,7 +27,10 @@ describe("ResultsPanel", () => {
       ],
       papers: [],
       judge: { overall_quality: "UNKNOWN" },
-      meta: { model_used: { decomposer: "openai/gpt-oss-120b", verdict: ["openai/gpt-oss-120b", "openai/gpt-oss-120b"] } },
+      meta: {
+        disclaimer: "Not medical advice. Research tool only.",
+        model_used: { decomposer: "openai/gpt-oss-120b", verdict: ["openai/gpt-oss-120b", "openai/gpt-oss-120b"] },
+      },
     }
 
     render(<StatefulResultsPanel result={result} />)
@@ -39,6 +42,7 @@ describe("ResultsPanel", () => {
     expect(screen.getByText("Antibiotics cure viral flu")).toBeInTheDocument()
     expect(screen.getByText("2 studies")).toBeInTheDocument()
     expect(screen.getByText("1 studies")).toBeInTheDocument()
+    expect(screen.getByText("Not medical advice. Research tool only.")).toBeInTheDocument()
   })
 
   it("pairs judge papers with result papers by pmid regardless of array order", async () => {
@@ -128,6 +132,7 @@ describe("ResultsPanel", () => {
     expect(onTogglePaper).toHaveBeenCalledWith(0)
     expect(screen.getByText("Other")).toBeInTheDocument()
     expect(screen.getByText("4/5")).toBeInTheDocument()
+    expect(screen.getByText("Not medical advice. Research tool only.")).toBeInTheDocument()
   })
 })
 

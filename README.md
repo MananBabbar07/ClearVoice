@@ -7,881 +7,279 @@ sdk: docker
 pinned: false
 ---
 
-# 🔬 ClearVoice — AI-Powered Medical Misinformation Checker
+# ClearVoice — AI-Powered Medical Misinformation Checker
+
+> **Disclaimer:** Not medical advice. Research tool only.
 
 <p align="center">
-
   <b>Verify health claims using live peer-reviewed medical evidence.</b>
-
-</p>
-
-
-
-<p align="center">
-
-  <a href="https://clear-voice-five.vercel.app">🌐 Live Demo</a> •
-
-  <a href="https://manan77709-clearvoice-api.hf.space">⚡ API</a>
-
 </p>
 
 <p align="center">
+  <a href="https://clear-voice-five.vercel.app">Live Demo</a> •
+  <a href="https://manan77709-clearvoice-api.hf.space">API</a>
+</p>
 
+<p align="center">
   <a href="https://github.com/<OWNER>/<REPO>/actions/workflows/ci.yml">
     <img src="https://github.com/<OWNER>/<REPO>/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
-
   <a href="https://codecov.io/gh/<OWNER>/<REPO>">
     <img src="https://codecov.io/gh/<OWNER>/<REPO>/branch/main/graph/badge.svg" alt="Coverage" />
   </a>
-
 </p>
-
-
 
 ---
 
-
-
-## 📖 Overview
-
-
+## Overview
 
 **ClearVoice** is an AI-powered medical misinformation checker that evaluates health claims against **live peer-reviewed PubMed research** using a multi-agent retrieval and reasoning pipeline.
 
+Unlike traditional RAG systems that rely on a static vector database, ClearVoice searches **PubMed in real time**, retrieves relevant studies, evaluates their quality, and generates an evidence-based verdict with transparent reasoning.
 
+Every response includes:
 
-Unlike traditional RAG systems that rely on a static vector database, ClearVoice searches **PubMed in real time**, retrieves the latest relevant studies, evaluates their quality, and generates an evidence-based verdict with transparent reasoning.
-
-
-
-Every prediction includes:
-
-
-
-- ✅ Final verdict
-
-- 📚 Supporting research papers
-
-- 🧬 Study types
-
-- ⭐ Evidence quality scores
-
-- ⚖️ Whether studies support or contradict the claim
-
-- 💬 Plain-English explanation
-
-- 🎯 Practical takeaway
-
-
+- Final verdict (`TRUE`, `FALSE`, `MISLEADING`, or `INSUFFICIENT EVIDENCE`)
+- Supporting and contradicting research papers with PMID links
+- Study types and evidence quality scores (1–5)
+- Plain-English explanation and practical takeaway
+- Medical disclaimer (`Not medical advice. Research tool only.`)
 
 ---
 
+## Features
 
+### Live Medical Evidence Retrieval
 
-# ✨ Features
+- Searches PubMed in real time via Biopython Entrez
+- Uses current peer-reviewed abstracts with no stale offline database
+- Rate-limited and retried to respect NCBI limits
 
+### PubMedBERT Semantic Search
 
-
-### 🔍 Live Medical Evidence Retrieval
-
-
-
-- Searches PubMed in real time
-
-- Uses the latest peer-reviewed studies
-
-- No stale offline database
-
-
-
-### 🧠 PubMedBERT Semantic Search
-
-
-
-Medical-domain embeddings provide significantly better retrieval than generic embedding models.
-
-
+Medical-domain embeddings provide stronger biomedical retrieval than generic models:
 
 - Model: **NeuML/pubmedbert-base-embeddings**
-
 - 768-dimensional embeddings
+- Cosine similarity filtering via `SIM_THRESHOLD` (default `0.30`)
 
-
-
----
-
-
-
-### 🤖 Multi-Agent AI Pipeline
-
-
-
-Instead of a single LLM prompt, ClearVoice uses specialized AI agents.
-
-
+### Multi-Agent AI Pipeline
 
 | Agent | Responsibility |
+|-------|----------------|
+| **Decomposer Agent** | Splits complex claims (> 8 words with independent assertions) into up to 3 sub-claims |
+| **Verdict Agent** | Evaluates each sub-claim against retrieved studies (`TRUE` / `FALSE` / `MISLEADING` / `INSUFFICIENT EVIDENCE`) |
+| **Judge Agent** | Scores evidence quality (1–5) and determines per-study stance (`SUPPORTS` / `CONTRADICTS` / `NEUTRAL`) |
+| **Explainer Agent** | Translates verdicts and evidence notes into plain English with a practical takeaway |
 
-|---------|---------------|
+### Multi-Model LLM Fallback
 
-| **Decomposer Agent** | Splits complex medical claims into simpler subclaims |
-
-| **Verdict Agent** | Determines TRUE / FALSE / MISLEADING |
-
-| **Judge Agent** | Scores evidence quality and determines stance |
-
-| **Explainer Agent** | Produces easy-to-understand explanations |
-
-
-
----
-
-
-
-### 📊 Evidence Transparency
-
-
-
-Every retrieved paper includes:
-
-
-
-- Study Type
-
-- Evidence Quality (1–5)
-
-- Supports / Contradicts / Neutral
-
-- Confidence
-
-
-
-Examples:
-
-
-
-- Meta-analysis
-
-- Systematic Review
-
-- Randomized Controlled Trial
-
-- Cohort Study
-
-- Case-Control Study
-
-
-
----
-
-
-
-### 🧾 Plain English Explanations
-
-
-
-Medical literature is translated into language that non-experts can understand.
-
-
-
-Each response contains:
-
-
-
-- Why the claim received its verdict
-
-- What researchers found
-
-- Practical takeaway
-
-
-
----
-
-
-
-### ⚡ Multi-Model LLM Fallback
-
-
-
-If one Groq model becomes unavailable or rate-limited, ClearVoice automatically switches to another model.
-
-
-
-Fallback chain:
-
-
+If a Groq model is rate-limited, returns an auth error, or becomes unavailable (`404`), ClearVoice automatically falls back to the next model and skips `404` models for the process lifetime:
 
 ```
-
-Llama-3.3-70B
-
+openai/gpt-oss-120b
       ↓
-
-Llama-4-Scout
-
-      ↓
-
-GPT-OSS-120B
-
-      ↓
-
-Llama-3.1-8B
-
+openai/gpt-oss-20b
 ```
 
+*(The Judge Agent uses the reversed order: `openai/gpt-oss-20b` → `openai/gpt-oss-120b`.)*
 
+### Client Keys, Rate Limiting & Caching
+
+- **Public Client Keys (`X-API-Key`)**: Optional comma-separated `API_KEYS` check on `POST /verify` (dev mode allows open access with a startup warning when unset). `VITE_API_KEY` is baked into the frontend JavaScript bundle and is readable by anyone—it is a **public client key, not secret auth**. Issue separate keys for real external clients. `GET /` and `GET /health` remain public.
+- **Rate Limiting (primary protection)**: Atomic Redis fixed-window limiter (`pipeline`: `SET NX EX 60` + `INCR`) per hashed client key, or per client IP (`X-Forwarded-For` first entry, falling back to `request.client.host`) when no key is sent. Defaults to `10` requests/minute (`RATE_LIMIT_PER_MIN`), returning HTTP `429` with `Retry-After`. Fails open if Redis is unavailable.
+- **Strict CORS**: Requires `ALLOWED_ORIGINS` in production; defaults to `http://localhost:5173` only when `ENV=dev`.
+- **Redis Caching**: Repeated claims are cached for 24 hours under normalized `v2:` keys for sub-100ms responses. `meta.disclaimer` is attached at response time rather than stored in cached payloads so older cache entries always include it.
 
 ---
 
-
-
-### 🚀 Redis Caching
-
-
-
-Repeated claims are cached for 24 hours.
-
-
-
-Benefits:
-
-
-
-- <100ms responses
-
-- Reduced API cost
-
-- Lower latency
-
-
-
----
-
-
-
-# 🏗️ System Architecture
-
-
+## System Architecture
 
 ```
-
                     User Claim
-
                         │
-
                         ▼
-
+           Client Key & Rate Limit
+                        │
+                        ▼
               Redis Cache Lookup
-
                │              │
-
              Hit             Miss
-
                │              ▼
-
-         Return Cached   Decomposer Agent
-
+         Return Cached   Decomposer (> 8 words)
              Result            │
-
                                ▼
-
                  Live PubMed Retrieval
-
                                │
-
                                ▼
-
-                PubMedBERT Embeddings
-
+          PubMedBERT Embeddings (768-d)
                                │
-
                                ▼
-
                      Retrieve Top Papers
-
                                │
-
              ┌─────────────────┴─────────────────┐
-
              ▼                                   ▼
-
       Verdict Agent                     Judge Agent
-
              │                                   │
-
              └───────────────┬───────────────────┘
-
                              ▼
-
                   Verdict Override Logic
-
-                  (Mixed Evidence → MISLEADING)
-
+              (Mixed Evidence → MISLEADING)
                              │
-
                              ▼
-
                     Explainer Agent
-
                              │
-
                              ▼
-
-                  Cache Response in Redis
-
-                             │
-
-                             ▼
-
-                     Return to Frontend
-
+              Cache in Redis & Return JSON
 ```
 
+---
 
+## Limitations
+
+- **Not medical advice. Research tool only.** ClearVoice summarizes peer-reviewed abstracts for informational exploration and should never replace clinical judgment or a licensed healthcare professional.
+- **Abstract-level evidence only**: Evaluation uses PubMed titles and truncated abstracts (`smart_slice`), not full-text articles, appendices, or raw clinical datasets.
+- **Live PubMed sensitivity**: Search results depend on NCBI PubMed query matching and indexing at the time of the request.
+- **Sub-claim cap**: Compound claims are capped at 3 evaluated sub-claims; additional sub-claims are reported in `meta.truncated_sub_claims`.
+- **LLM variability**: Verdicts, stance labels, and explanations are generated by LLMs and may occasionally misinterpret nuanced statistical findings or fail on poorly phrased claims.
+- **No external clinical guidelines**: Unpublished trials, proprietary guidelines, and non-PubMed literature are not searched.
 
 ---
 
-
-
-# 📈 Performance
-
-
-
-| Metric | Phase 1 | Phase 2 |
-
-|----------|---------|----------|
-
-| Accuracy | 60% | 90%+ |
-
-| Embeddings | MiniLM (384d) | PubMedBERT (768d) |
-
-| Retrieval | Pre-ingested DB | Live PubMed |
-
-| Avg Response Time | 4.19s | ~10s |
-
-| Cached Response | N/A | <100ms |
-
-| MISLEADING Detection | 0% | 100% |
-
-| Errors | 2/10 | 0/10 |
-
-
-
----
-
-
-
-# 🚀 Development Journey
-
-
-
-## Phase 1 — Baseline RAG
-
-
-
-Implemented:
-
-
-
-- FastAPI backend
-
-- PubMed ingestion
-
-- MiniLM embeddings
-
-- Supabase pgvector
-
-- Groq LLM
-
-- Redis cache
-
-- Streamlit frontend
-
-
-
-Result:
-
-
-
-- 60% benchmark accuracy
-
-
-
----
-
-
-
-## Phase 2 — Medical RAG
-
-
-
-Major improvements:
-
-
-
-- PubMedBERT embeddings
-
-- Live PubMed retrieval
-
-- Multi-agent reasoning
-
-- Judge agent
-
-- Decomposer
-
-- Explainer
-
-- Verdict override logic
-
-- Multi-model fallback
-
-
-
-Result:
-
-
-
-- 90%+ benchmark accuracy
-
-
-
----
-
-
-
-## Phase 3 — Modern Frontend
-
-
-
-Current version includes:
-
-
-
-- React
-
-- Vite
-
-- Tailwind CSS
-
-- Responsive UI
-
-- Evidence cards
-
-- Complex claim visualization
-
-
-
-Deployment:
-
-
-
-- Frontend → Vercel
-
-- Backend → Hugging Face Spaces
-
-
-
----
-
-
-
-## Phase 4 (Planned)
-
-
-
-- 🎤 Whisper voice input
-
-- 🌐 Chrome Extension
-
-- 📱 Mobile responsive improvements
-
-- 📊 50+ benchmark dataset
-
-- 📈 User analytics dashboard
-
-
-
----
-
-
-
-# 🛠 Tech Stack
-
-
+## Tech Stack
 
 | Layer | Technology |
-
-|---------|-------------|
-
-| Frontend | React + Vite + Tailwind CSS |
-
-| Backend | FastAPI |
-
-| Deployment | Hugging Face Spaces + Vercel |
-
-| Embeddings | PubMedBERT |
-
-| Vector Database | Supabase pgvector |
-
-| Retrieval | PubMed + Biopython Entrez |
-
-| LLM | Groq API |
-
-| Cache | Upstash Redis |
-
-| Language | Python |
-
-
+|-------|------------|
+| Frontend | React 19 + Vite + Tailwind CSS |
+| Backend | FastAPI + Uvicorn |
+| Deployment | Hugging Face Spaces (backend), Vercel (frontend), Upstash Redis |
+| Embeddings | `NeuML/pubmedbert-base-embeddings` (768-d) |
+| Retrieval | Live PubMed + Biopython Entrez |
+| LLM | Groq API (`openai/gpt-oss-120b` → `openai/gpt-oss-20b`) |
+| Cache & Rate Limiting | Upstash Redis |
+| Testing & CI | pytest, Vitest, ruff, ESLint, GitHub Actions |
 
 ---
 
-
-
-# 📂 Project Structure
-
-
+## Project Structure
 
 ```
-
 ClearVoice
-
-│
-
 ├── backend
-
 │   ├── main.py
-
-│   │
-
 │   └── app
-
-│       ├── retrieval.py
-
-│       ├── verify.py
-
 │       ├── groq_client.py
-
-│       │
-
+│       ├── retrieval.py
+│       ├── utils.py
+│       ├── verify.py
 │       └── agents
-
 │           ├── decomposer.py
-
-│           ├── judge.py
-
-│           └── explainer.py
-
-│
-
+│           ├── explainer.py
+│           └── judge.py
 ├── frontend-react
-
-│
-
-├── frontend
-
-│
-
+├── legacy
+│   ├── frontend
+│   ├── accuracy.py
+│   ├── database.py
+│   ├── ingest.py
+│   ├── migrate.py
+│   ├── phase1_baseline.csv
+│   └── setup_supabase.py
+├── scripts
+│   ├── sample_pubhealth.py
+│   └── sample_scifact.py
+├── tests
 ├── benchmark.py
-
-│
-
-├── accuracy.py
-
-│
-
-└── BENCHMARKS.md
-
+├── BENCHMARKS.md
+├── Dockerfile
+├── pyproject.toml
+├── requirements.txt
+└── requirements-dev.txt
 ```
-
-
 
 ---
 
+## Installation & Configuration
 
-
-# ⚙️ Installation
-
-
-
-## Clone Repository
-
-
+### Clone & Install
 
 ```bash
-
 git clone https://github.com/MananBabbar07/ClearVoice.git
-
-
-
 cd ClearVoice
-
-```
-
-
-
----
-
-
-
-## Create Virtual Environment
-
-
-
-```bash
-
 python -m venv venv
-
-```
-
-
-
-Windows
-
-
-
-```bash
-
 venv\Scripts\activate
-
+pip install -r requirements.txt -r requirements-dev.txt
 ```
 
+### Environment Variables
 
-
-Linux / macOS
-
-
-
-```bash
-
-source venv/bin/activate
-
-```
-
-
-
----
-
-
-
-## Install Dependencies
-
-
-
-```bash
-
-pip install -r requirements.txt
-
-```
-
-
-
----
-
-
-
-## Configure Environment Variables
-
-
-
-Create a `.env` file.
-
-
+Backend (`.env` / Hugging Face Spaces secrets):
 
 ```env
-
-GROQ_API_KEY=your_key
-
-
-
-DATABASE_URL=your_supabase_url
-
-
-
-REDIS_URL=your_upstash_url
-
-
-
+GROQ_API_KEY=your_groq_key
+REDIS_URL=your_upstash_redis_url
 NCBI_EMAIL=your_email
-
+NCBI_API_KEY=optional_ncbi_key
+API_KEYS=optional_comma_separated_keys
+RATE_LIMIT_PER_MIN=10
+ALLOWED_ORIGINS=https://clear-voice-five.vercel.app
+ENV=dev
+SIM_THRESHOLD=0.30
 ```
 
+Frontend (`frontend-react/.env` / Vercel env vars):
 
+```env
+VITE_API_URL=https://manan77709-clearvoice-api.hf.space
+VITE_API_KEY=optional_public_client_key
+```
 
----
+> **Note:** `VITE_API_KEY` is bundled into client-side JavaScript and visible to end users. Treat it as a public client key (not a secret). Rate limiting is the real abuse protection; issue separate keys in `API_KEYS` for external clients.
 
-
-
-## Run Backend
-
-
+### Run Locally
 
 ```bash
-
 uvicorn backend.main:app --reload
-
 ```
-
-
-
----
-
-
-
-## Run Frontend
-
-
 
 ```bash
-
 cd frontend-react
-
-
-
 npm install
-
-
-
 npm run dev
-
 ```
 
+### Run Tests & Lint
 
+```bash
+ruff check backend tests benchmark.py
+pytest --cov=backend --cov-report=term-missing
+```
+
+```bash
+cd frontend-react
+npm run lint
+npm test
+npm run build
+```
 
 ---
 
+## Legacy Phase 1 Files
 
-
-# 🧪 Example Claim
-
-
-
-Input:
-
-
-
-> **"Vitamin C prevents the common cold."**
-
-
-
-Output:
-
-
-
-```
-
-Verdict:
-
-MISLEADING
-
-
-
-Reason:
-
-
-
-Vitamin C does not prevent colds in the general population,
-
-although it may slightly reduce duration in certain individuals.
-
-
-
-Evidence:
-
-
-
-✓ Meta-analysis (Quality 5/5)
-
-
-
-✓ Randomized Controlled Trial (4/5)
-
-
-
-✗ One contradictory cohort study
-
-
-
-Overall Confidence:
-
-High
-
-```
-
-
-```
-
-screenshots/
-
-
-
-├── homepage.png
-
-
-
-├── result.png
-
-
-
-├── evidence_cards.png
-
-
-
-└── decomposition.png
-
-```
-
-
+Phase 1 offline ingestion, Postgres/Supabase pgvector scripts, the initial Streamlit app, and the CSV baseline scorer have been moved to `legacy/`. They are not imported by the live API or included in the Docker image.
 
 ---
 
-
-
-# 🔮 Future Work
-
-
+## Future Work
 
 - Voice-based medical verification
-
 - Browser extension
-
-- Larger benchmark dataset
-
-- Medical citation export
-
-- PDF report generation
-
-- User authentication
-
-- Saved history
-
-- API rate limiting
-
-
+- Expanded biomedical benchmark evaluation
+- Medical citation export & PDF report generation
+- User authentication and saved history
 
 ---
 
+## Author
 
-
-# 👨‍💻 Author
-
-
-
-**Manan Babbar**
-
-GitHub:
-
-https://github.com/MananBabbar07
-
-
-
----
-
-
-
-# ⭐ If you found this project useful...
-
-
-
-Please consider giving the repository a **Star ⭐**.
+**Manan Babbar** — https://github.com/MananBabbar07
