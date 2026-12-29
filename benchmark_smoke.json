@@ -1,0 +1,82 @@
+[
+  {
+    "claim": "The ureABIEFGH gene cluster is induced by nickel (II) ion.",
+    "expected": "INSUFFICIENT EVIDENCE",
+    "category": "insufficient",
+    "source": "SciFact",
+    "scifact_id": 1281,
+    "id": 58
+  },
+  {
+    "claim": "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.",
+    "expected": "INSUFFICIENT EVIDENCE",
+    "category": "insufficient",
+    "source": "SciFact",
+    "scifact_id": 478,
+    "id": 29
+  },
+  {
+    "claim": "TNFAIP3 is a tumor suppressor in glioblastoma.",
+    "expected": "FALSE",
+    "category": "false",
+    "source": "SciFact",
+    "scifact_id": 1137,
+    "id": 22
+  },
+  {
+    "claim": "Synaptic activity enhances local release of brain derived neurotrophic factor from postsynaptic dendrites.",
+    "expected": "TRUE",
+    "category": "true",
+    "source": "SciFact",
+    "scifact_id": 1121,
+    "id": 14
+  },
+  {
+    "claim": "CCL19 is absent within dLNs.",
+    "expected": "INSUFFICIENT EVIDENCE",
+    "category": "insufficient",
+    "source": "SciFact",
+    "scifact_id": 198,
+    "id": 10
+  },
+  {
+    "claim": "A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.",
+    "expected": "FALSE",
+    "category": "false",
+    "source": "SciFact",
+    "scifact_id": 42,
+    "id": 1
+  },
+  {
+    "claim": "Enhanced early production of inflammatory chemokines improves viral control in the lung.",
+    "expected": "TRUE",
+    "category": "true",
+    "source": "SciFact",
+    "scifact_id": 380,
+    "id": 51
+  },
+  {
+    "claim": "Participating in six months of physical activity improves cognitive functioning.",
+    "expected": "TRUE",
+    "category": "true",
+    "source": "SciFact",
+    "scifact_id": 921,
+    "id": 9
+  },
+  {
+    "claim": "LDL cholesterol has no involvement in the development of cardiovascular disease.",
+    "expected": "FALSE",
+    "category": "false",
+    "source": "SciFact",
+    "scifact_id": 674,
+    "id": 16
+  },
+  {
+    "claim": "N348I mutations cause resistance to zidovudine (AZT).",
+    "expected": "TRUE",
+    "category": "true",
+    "source": "SciFact",
+    "scifact_id": 823,
+    "id": 12
+  }
+]
