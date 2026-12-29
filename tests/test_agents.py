@@ -112,19 +112,33 @@ def test_verify_and_agents_extract_json_and_fallbacks(mock_call_groq):
 
 def test_query_rewriter_success_validation_and_fallbacks(mock_call_groq):
     mock_call_groq.return_value = (
-        json.dumps({"queries": ["q1 boolean", "q2 broad", "q2 broad"]}),
+        json.dumps({"queries": [r'(\"vitamin D\" OR cholecalciferol) AND colds', "vitamin D colds"]}),
         "openai/gpt-oss-120b",
     )
     ok = query_rewriter.rewrite_query("vitamin C prevents colds")
-    assert ok["queries"] == ["q1 boolean", "q2 broad"]
+    assert ok["queries"] == ['("vitamin D" OR cholecalciferol) AND colds', "vitamin D colds"]
     assert ok["model_used"] == "openai/gpt-oss-120b"
+    prompt = mock_call_groq.call_args.args[0]
+    assert "parentheses around every OR group" in prompt
+    assert "MeSH tags" in prompt
 
     validator = mock_call_groq.call_args.kwargs["validator"]
-    assert validator(json.dumps({"queries": ["a", "b", "c"]})) is True
+    assert validator(json.dumps({"queries": ["(a OR b) AND c", "a c"]})) is True
+    assert validator(json.dumps({"queries": [r'\"term a\" AND term b']})) is True
     assert validator(json.dumps({"queries": []})) is False
-    assert validator(json.dumps({"queries": ["a", "b", "c", "d"]})) is False
+    assert validator(json.dumps({"queries": ["a", "b", "c"]})) is False
+    assert validator(json.dumps({"queries": ["(a OR b"]})) is False
+    assert validator(json.dumps({"queries": ["a) OR (b"]})) is False
+    assert validator(json.dumps({"queries": ['"unclosed quote']})) is False
     assert validator(json.dumps({"queries": ["  "]})) is False
     assert validator("not json") is False
+
+    mock_call_groq.return_value = (
+        json.dumps({"queries": ["q1", "q2", "q3"]}),
+        "openai/gpt-oss-120b",
+    )
+    capped = query_rewriter.rewrite_query("cap claim")
+    assert capped["queries"] == ["q1", "q2"]
 
     mock_call_groq.return_value = ("malformed", "openai/gpt-oss-20b")
     malformed = query_rewriter.rewrite_query("original sub claim")
@@ -134,3 +148,11 @@ def test_query_rewriter_success_validation_and_fallbacks(mock_call_groq):
     failed = query_rewriter.rewrite_query("fallback sub claim")
     assert failed["queries"] == ["fallback sub claim"]
     assert failed["model_used"] is None
+
+
+def test_judge_models_env_override(monkeypatch):
+    monkeypatch.delenv("JUDGE_MODELS", raising=False)
+    assert judge.get_judge_models() == ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+
+    monkeypatch.setenv("JUDGE_MODELS", " alt-model-1 , alt-model-2 , ")
+    assert judge.get_judge_models() == ["alt-model-1", "alt-model-2"]

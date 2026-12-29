@@ -134,5 +134,32 @@ describe("ResultsPanel", () => {
     expect(screen.getByText("4/5")).toBeInTheDocument()
     expect(screen.getByText("Not medical advice. Research tool only.")).toBeInTheDocument()
   })
+
+  it("renders abstained banner and new study types", () => {
+    const result = {
+      verdict: "TRUE",
+      confidence: 0.35,
+      evidence_strength: "Weak",
+      explanation: "Uncertain.",
+      papers: [
+        { pmid: "901", title: "Clinical Guideline", journal: "BMJ", year: 2024, similarity: 0.75, study_type: "Guideline" },
+        { pmid: "902", title: "Editorial Note", journal: "Lancet", year: 2023, similarity: 0.55, study_type: "Commentary" },
+      ],
+      judge: {
+        overall_quality: "LOW",
+        quality_explanation: "Limited evidence.",
+        papers: [
+          { pmid: "901", paper_number: 1, stance: "SUPPORTS", quality_score: 4, study_type: "Guideline", one_line_summary: "Guideline summary" },
+          { pmid: "902", paper_number: 2, stance: "NEUTRAL", quality_score: 2, study_type: "Commentary", one_line_summary: "Commentary summary" },
+        ],
+      },
+      meta: { abstained: true, abstain_threshold: 0.5 },
+    }
+
+    render(<ResultsPanel result={result} expandedPapers={{ 901: true, 902: true }} onTogglePaper={vi.fn()} />)
+    expect(screen.getByText("Low confidence, treat as inconclusive")).toBeInTheDocument()
+    expect(screen.getByText("Guideline")).toBeInTheDocument()
+    expect(screen.getByText("Commentary")).toBeInTheDocument()
+  })
 })
 

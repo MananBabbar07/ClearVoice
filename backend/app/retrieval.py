@@ -27,19 +27,29 @@ _reranker_lock = threading.Lock()
 _last_entrez_call = 0.0
 _entrez_min_interval = 0.11 if ncbi_api_key else 0.35
 
-TARGET_STUDY_TYPES = [
-    "Meta-Analysis",
-    "Systematic Review",
-    "Randomized Controlled Trial",
-    "Clinical Trial",
-    "Review",
-    "Case Reports",
-    "Observational Study",
+STUDY_TYPE_PRIORITY = [
+    ("Meta-Analysis", ("meta-analysis",), ()),
+    ("Systematic Review", ("systematic review",), ()),
+    ("Guideline", ("practice guideline", "guideline"), ()),
+    ("Randomized Controlled Trial", ("randomized controlled trial",), ()),
+    ("Clinical Trial", ("clinical trial",), ("clinical trial",)),
+    ("Observational Study", ("observational study",), ("observational study",)),
+    ("Review", ("review",), ()),
+    ("Case Reports", ("case reports",), ("case report",)),
+    ("Commentary", ("editorial", "comment", "letter", "news"), ()),
 ]
 
 
 def _flag_enabled(name: str, default: str = "1") -> bool:
     return os.getenv(name, default).strip().lower() not in ("0", "false", "no", "off")
+
+
+def _parse_int_env(name: str, default: int) -> int:
+    try:
+        val = int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+    return val if val > 0 else default
 
 
 def _get_embedder():
@@ -62,26 +72,30 @@ def _get_reranker(model_name: str):
             _reranker = CrossEncoder(
                 model_name,
                 device="cpu",
-                default_activation_function=torch.nn.Identity(),
+                activation_fn=torch.nn.Identity(),
             )
             _reranker_model_name = model_name
         return _reranker
+
+
+def preload_models() -> None:
+    _get_embedder()
+    if _flag_enabled("RERANK"):
+        model_name = os.getenv("RERANK_MODEL", "ncbi/MedCPT-Cross-Encoder")
+        _get_reranker(model_name)
 
 
 def map_study_type(publication_types: list) -> str:
     if not publication_types:
         return "Other"
     lowered = [pt.strip().lower() for pt in publication_types if pt]
-    for target in TARGET_STUDY_TYPES:
-        if target.lower() in lowered:
-            return target
-    for pt_low in lowered:
-        if "clinical trial" in pt_low:
-            return "Clinical Trial"
-        if "observational study" in pt_low:
-            return "Observational Study"
-        if "case report" in pt_low:
-            return "Case Reports"
+    if not lowered:
+        return "Other"
+    for canonical, exact_matches, substr_matches in STUDY_TYPE_PRIORITY:
+        if any(pt in exact_matches for pt in lowered):
+            return canonical
+        if substr_matches and any(sub in pt for pt in lowered for sub in substr_matches):
+            return canonical
     return "Other"
 
 
@@ -211,32 +225,55 @@ def _rerank_papers(claim: str, candidates: list) -> list:
         return candidates
 
 
-def get_similar_papers(claim: str, top_k: int = 5, queries: Optional[list[str]] = None) -> list:
+def get_similar_papers(
+    claim: str,
+    top_k: int = 5,
+    queries: Optional[list[str]] = None,
+    timings: Optional[dict] = None,
+) -> list:
     try:
         sim_threshold = float(os.getenv("SIM_THRESHOLD", "0.30"))
     except ValueError:
         sim_threshold = 0.30
 
+    if timings is not None:
+        timings.setdefault("esearch", 0.0)
+        timings.setdefault("efetch", 0.0)
+        timings.setdefault("embed", 0.0)
+        timings.setdefault("rerank", 0.0)
+
+    t0 = time.perf_counter()
     embedder = _get_embedder()
     with _embed_lock:
         claim_embedding = embedder.encode(claim).tolist()
+    if timings is not None:
+        timings["embed"] = round(timings["embed"] + (time.perf_counter() - t0), 4)
 
+    t0 = time.perf_counter()
     if queries:
         pmids = search_pubmed_queries(queries, max_results_per_query=20, max_candidates=30)
     else:
         pmids = search_pubmed_live(claim, max_results=20)
+    if timings is not None:
+        timings["esearch"] = round(timings["esearch"] + (time.perf_counter() - t0), 4)
 
     if not pmids:
         return []
 
+    t0 = time.perf_counter()
     papers = fetch_abstracts_live(pmids)
+    if timings is not None:
+        timings["efetch"] = round(timings["efetch"] + (time.perf_counter() - t0), 4)
 
     if not papers:
         return []
 
+    t0 = time.perf_counter()
     abstracts = [p["abstract"] for p in papers]
     with _embed_lock:
         embeddings = embedder.encode(abstracts, batch_size=16).tolist()
+    if timings is not None:
+        timings["embed"] = round(timings["embed"] + (time.perf_counter() - t0), 4)
 
     scored = []
     for paper, embedding in zip(papers, embeddings):
@@ -256,7 +293,13 @@ def get_similar_papers(claim: str, top_k: int = 5, queries: Optional[list[str]] 
         sim_threshold,
     )
     if filtered and _flag_enabled("RERANK"):
-        filtered = _rerank_papers(claim, filtered)
+        rerank_pool = _parse_int_env("RERANK_POOL", 15)
+        pool = filtered[:rerank_pool]
+        t0 = time.perf_counter()
+        pool = _rerank_papers(claim, pool)
+        if timings is not None:
+            timings["rerank"] = round(timings["rerank"] + (time.perf_counter() - t0), 4)
+        return pool[:top_k]
     return filtered[:top_k]
 
 

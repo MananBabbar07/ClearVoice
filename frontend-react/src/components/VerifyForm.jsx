@@ -1,7 +1,7 @@
 import { Loader2, ArrowRight, RotateCcw } from "lucide-react"
 import { SAMPLE_CLAIMS } from "../constants"
 
-export default function VerifyForm({ claim, loading, onClaimChange, onVerify, onClear }) {
+export default function VerifyForm({ claim, loading, slowLoading = false, onClaimChange, onVerify, onClear }) {
   return (
     <section id="verify" className="hero-section">
       <div className="hero-section__content">
@@ -52,7 +52,11 @@ export default function VerifyForm({ claim, loading, onClaimChange, onVerify, on
         </div>
 
         <div className="verify-card__actions">
-          <p className="verify-card__hint">Enter to submit · Shift+Enter for new line</p>
+          <p className="verify-card__hint">
+            {loading && slowLoading
+              ? "First request after idle can take up to a minute"
+              : "Enter to submit · Shift+Enter for new line"}
+          </p>
           <div className="verify-card__buttons">
             {(claim.trim() || loading) && (
               <button

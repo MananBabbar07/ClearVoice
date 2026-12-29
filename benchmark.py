@@ -24,6 +24,21 @@ def classify_dataset(path: str) -> str:
     return "external"
 
 
+def derive_judge_verdict(judge_data: Optional[dict]) -> str:
+    papers = judge_data.get("papers") if isinstance(judge_data, dict) else None
+    if not isinstance(papers, list) or not papers:
+        return "INSUFFICIENT EVIDENCE"
+    supports = sum(1 for p in papers if isinstance(p, dict) and str(p.get("stance", "")).upper() == "SUPPORTS")
+    contradicts = sum(1 for p in papers if isinstance(p, dict) and str(p.get("stance", "")).upper() == "CONTRADICTS")
+    if supports > 0 and contradicts > 0:
+        return "MISLEADING"
+    if supports > contradicts:
+        return "TRUE"
+    if contradicts > supports:
+        return "FALSE"
+    return "INSUFFICIENT EVIDENCE"
+
+
 def wilson_ci(correct: int, total: int, z: float = 1.959963984540054) -> dict[str, float]:
     if total <= 0:
         return {"lower": 0.0, "upper": 0.0}
@@ -68,6 +83,19 @@ def compute_classification_metrics(
     return {"per_class": per_class, "macro_f1": macro_f1}
 
 
+def compute_mean_timings(per_claim: list[dict]) -> dict[str, float]:
+    keys = ["decompose", "rewrite", "esearch", "efetch", "embed", "rerank", "verdict_judge", "explain", "total"]
+    means: dict[str, float] = {}
+    for key in keys:
+        vals = [
+            float(row["timings"][key])
+            for row in per_claim
+            if isinstance(row.get("timings"), dict) and row["timings"].get(key) is not None
+        ]
+        means[key] = round(sum(vals) / len(vals), 4) if vals else 0.0
+    return means
+
+
 def percentile(values: list[float], pct: float) -> float:
     if not values:
         return 0.0
@@ -86,7 +114,7 @@ def verify_claim(
     api_url: str,
     retries: int = 3,
     retry_delay: float = 5.0,
-    timeout: float = 90.0,
+    timeout: float = 120.0,
 ) -> Optional[dict]:
     url = f"{api_url.rstrip('/')}/verify"
     api_key = os.getenv("API_KEY") or os.getenv("X_API_KEY") or ""
@@ -111,6 +139,7 @@ def compute_summary(
     api_url: str,
     config_label: str = "default",
     claims_path: str = "benchmark_claims.json",
+    per_claim: Optional[list[dict]] = None,
 ) -> dict:
     total = len(results)
     correct = sum(1 for r in results if r["correct"])
@@ -148,7 +177,7 @@ def compute_summary(
     latencies = [r["time_seconds"] for r in results]
     avg_latency = round(sum(latencies) / len(latencies), 2) if latencies else 0.0
 
-    return {
+    summary = {
         "CONFIG": config_label,
         "dataset": os.path.basename(claims_path),
         "dataset_type": classify_dataset(claims_path),
@@ -171,6 +200,9 @@ def compute_summary(
             "p95": percentile(latencies, 95),
         },
     }
+    if per_claim is not None:
+        summary["mean_timings"] = compute_mean_timings(per_claim)
+    return summary
 
 
 def print_summary(summary: dict) -> None:
@@ -210,6 +242,15 @@ def print_summary(summary: dict) -> None:
         print(f"  {exp:<22} {row_str}")
 
 
+def _first_non_null(items) -> Optional[str]:
+    if not isinstance(items, list):
+        return items if isinstance(items, str) else None
+    for item in items:
+        if item:
+            return str(item)
+    return None
+
+
 def run_benchmark(
     claims_path: Optional[str] = None,
     output_path: Optional[str] = None,
@@ -219,6 +260,7 @@ def run_benchmark(
     retry_delay: Optional[float] = None,
     timeout: Optional[float] = None,
     label: Optional[str] = None,
+    limit: Optional[int] = None,
 ) -> dict:
     resolved_claims_path = (
         claims_path
@@ -238,11 +280,15 @@ def run_benchmark(
         if retry_delay is not None
         else float(os.getenv("BENCHMARK_RETRY_DELAY", "5"))
     )
-    resolved_timeout = float(timeout) if timeout is not None else float(os.getenv("BENCHMARK_TIMEOUT", "90"))
+    resolved_timeout = float(timeout) if timeout is not None else float(os.getenv("BENCHMARK_TIMEOUT", "120"))
     resolved_label = label or os.getenv("BENCHMARK_LABEL", "default")
 
     claims = load_claims(resolved_claims_path)
+    if limit is not None and limit > 0:
+        claims = claims[:limit]
+
     results: list[dict] = []
+    per_claim: list[dict] = []
 
     for index, item in enumerate(claims):
         claim_text = item["claim"]
@@ -264,6 +310,13 @@ def run_benchmark(
             papers = data.get("papers") or []
             top_sim = papers[0].get("similarity", 0.0) if papers and isinstance(papers[0], dict) else 0.0
             meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
+            model_used = meta.get("model_used") if isinstance(meta.get("model_used"), dict) else {}
+            raw_conf = meta.get("raw_confidence", data.get("confidence", 0.0))
+            sub_results = data.get("sub_results")
+            sub_claim_count = len(sub_results) if isinstance(sub_results, list) and sub_results else 1
+            judge_derived = derive_judge_verdict(data.get("judge"))
+            timings = meta.get("timings") if isinstance(meta.get("timings"), dict) else {}
+
             row = {
                 "id": item.get("id", index + 1),
                 "claim": claim_text,
@@ -276,6 +329,23 @@ def run_benchmark(
                 "time_seconds": elapsed,
                 "cached": bool(data.get("cached", False)),
                 "rewritten_queries": meta.get("rewritten_queries"),
+                "model_used": model_used,
+            }
+            record = {
+                "claim": claim_text,
+                "label": expected,
+                "predicted": predicted,
+                "confidence": raw_conf,
+                "correct": predicted == expected,
+                "cached": bool(data.get("cached", False)),
+                "latency": elapsed,
+                "top_similarity": top_sim,
+                "verdict_model": _first_non_null(model_used.get("verdict")),
+                "judge_model": _first_non_null(model_used.get("judge")),
+                "model_used": model_used,
+                "judge_derived_verdict": judge_derived,
+                "sub_claim_count": sub_claim_count,
+                "timings": timings,
             }
             print(f"  -> {predicted} (expected {expected}, conf={row['confidence']}) in {elapsed}s")
         else:
@@ -291,9 +361,27 @@ def run_benchmark(
                 "time_seconds": elapsed,
                 "cached": False,
                 "rewritten_queries": None,
+                "model_used": {},
+            }
+            record = {
+                "claim": claim_text,
+                "label": expected,
+                "predicted": "ERROR",
+                "confidence": 0.0,
+                "correct": False,
+                "cached": False,
+                "latency": elapsed,
+                "top_similarity": 0.0,
+                "verdict_model": None,
+                "judge_model": None,
+                "model_used": {},
+                "judge_derived_verdict": "INSUFFICIENT EVIDENCE",
+                "sub_claim_count": 0,
+                "timings": {},
             }
 
         results.append(row)
+        per_claim.append(record)
         if index < len(claims) - 1 and resolved_delay > 0:
             time.sleep(resolved_delay)
 
@@ -303,8 +391,9 @@ def run_benchmark(
         resolved_api_url,
         config_label=resolved_label,
         claims_path=resolved_claims_path,
+        per_claim=per_claim,
     )
-    payload = {"CONFIG": resolved_label, "summary": summary, "results": results}
+    payload = {"CONFIG": resolved_label, "summary": summary, "results": results, "per_claim": per_claim}
 
     with open(resolved_output_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
@@ -320,6 +409,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument("--output", default=None)
     parser.add_argument("--api-url", default=None)
     parser.add_argument("--baseline", type=float, default=None)
+    parser.add_argument("--limit", type=int, default=None)
     args, _ = parser.parse_known_args(argv)
     return args
 
@@ -332,6 +422,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         api_url=args.api_url,
         baseline_accuracy=args.baseline,
         label=args.label,
+        limit=args.limit,
     )
     summary = payload["summary"]
     if summary["overall_accuracy"] < summary["baseline_accuracy"]:

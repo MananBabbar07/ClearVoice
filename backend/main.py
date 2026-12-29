@@ -6,12 +6,14 @@ import re
 import secrets
 import string
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
 
+import numpy as np
 import redis
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
@@ -24,7 +26,8 @@ from agents.decomposer import decompose_claim
 from agents.explainer import explain_verdict
 from agents.judge import judge_papers
 from agents.query_rewriter import rewrite_query
-from retrieval import get_similar_papers
+from evidence import compute_evidence
+from retrieval import get_similar_papers, preload_models
 from verify import get_verdict
 
 logging.basicConfig(level=logging.INFO)
@@ -32,6 +35,40 @@ logger = logging.getLogger(__name__)
 
 DISCLAIMER = "Not medical advice. Research tool only."
 CACHE_TTL = 60 * 60 * 24
+CALIBRATION_PATH = os.path.join(os.path.dirname(__file__), "calibration.json")
+
+_preload_lock = threading.Lock()
+_preload_started = False
+_preload_done = threading.Event()
+_models_loaded = False
+
+_calibration_lock = threading.Lock()
+_calibration_data = None
+_calibration_attempted = False
+
+
+def flag_enabled(name: str, default: str = "1") -> bool:
+    return os.getenv(name, default).strip().lower() not in ("0", "false", "no", "off")
+
+
+def parse_float_env(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or not str(raw).strip():
+        return default
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_optional_float_env(name: str) -> Optional[float]:
+    raw = os.getenv(name)
+    if raw is None or not str(raw).strip():
+        return None
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
 
 
 def parse_allowed_origins(raw: str, env: str) -> list:
@@ -72,6 +109,73 @@ if not api_keys:
     logger.warning("[ClientKey] API_KEYS not set, running in open dev mode.")
 
 rate_limit_per_min = parse_rate_limit(os.getenv("RATE_LIMIT_PER_MIN", "10"))
+
+
+def _run_model_preload() -> None:
+    global _models_loaded
+    try:
+        preload_models()
+        _models_loaded = True
+    except Exception as e:
+        logger.warning("[Preload] Failed to preload models: %s", e)
+    finally:
+        _preload_done.set()
+
+
+def start_model_preload() -> None:
+    global _preload_started
+    with _preload_lock:
+        if _preload_started:
+            return
+        _preload_started = True
+        _preload_done.clear()
+        thread = threading.Thread(target=_run_model_preload, daemon=True)
+        thread.start()
+
+
+@app.on_event("startup")
+def on_startup() -> None:
+    start_model_preload()
+
+
+def _get_calibration() -> Optional[dict]:
+    global _calibration_data, _calibration_attempted
+    with _calibration_lock:
+        if _calibration_attempted:
+            return _calibration_data
+        _calibration_attempted = True
+        if not os.path.exists(CALIBRATION_PATH):
+            logger.warning("[Calibration] %s not found, skipping calibration.", CALIBRATION_PATH)
+            return None
+        try:
+            with open(CALIBRATION_PATH, encoding="utf-8") as f:
+                data = json.load(f)
+            xp = data.get("xp")
+            fp = data.get("fp")
+            if (
+                not isinstance(xp, list)
+                or not isinstance(fp, list)
+                or len(xp) == 0
+                or len(xp) != len(fp)
+            ):
+                raise ValueError("Invalid calibration knots")
+            xp_f = [float(x) for x in xp]
+            fp_f = [float(y) for y in fp]
+            _calibration_data = {"xp": xp_f, "fp": fp_f}
+            return _calibration_data
+        except Exception as e:
+            logger.warning("[Calibration] Failed to load %s: %s", CALIBRATION_PATH, e)
+            return None
+
+
+def apply_calibration(confidence: float) -> tuple:
+    if not flag_enabled("CALIBRATION", default="0"):
+        return confidence, None
+    cal = _get_calibration()
+    if cal is None:
+        return confidence, None
+    calibrated = round(float(np.interp(float(confidence), cal["xp"], cal["fp"])), 4)
+    return calibrated, round(float(confidence), 4)
 
 
 def init_redis_cache():
@@ -163,10 +267,6 @@ def safe_float(value, default: float = 0.0) -> float:
         return default
 
 
-def flag_enabled(name: str, default: str = "1") -> bool:
-    return os.getenv(name, default).strip().lower() not in ("0", "false", "no", "off")
-
-
 def format_papers(papers: list) -> list:
     formatted = []
     for p in papers:
@@ -187,6 +287,24 @@ def format_papers(papers: list) -> list:
 
 def determine_final_verdict(verdict: dict, judge_result: dict) -> dict:
     papers = judge_result.get("papers") or []
+    if flag_enabled("EVIDENCE_WEIGHTING", default="0"):
+        ev = compute_evidence(papers)
+        support_w = ev["support_weight"]
+        contradict_w = ev["contradict_weight"]
+        low_w = min(support_w, contradict_w)
+        high_w = max(support_w, contradict_w)
+        ratio = parse_float_env("EVIDENCE_MIX_RATIO", 0.25)
+        if high_w > 0 and low_w >= ratio * high_w:
+            verdict["verdict"] = "MISLEADING"
+            conf_val = safe_float(verdict.get("confidence"), 0.5)
+            verdict["confidence"] = min(conf_val, 0.7)
+            verdict["explanation"] = (
+                verdict.get("explanation", "")
+                + f" Note: Evidence is mixed — support weight {support_w:.2f} vs "
+                + f"contradict weight {contradict_w:.2f}."
+            )
+        return verdict
+
     supports = sum(1 for p in papers if isinstance(p, dict) and p.get("stance") == "SUPPORTS")
     contradicts = sum(1 for p in papers if isinstance(p, dict) and p.get("stance") == "CONTRADICTS")
 
@@ -242,13 +360,14 @@ def root():
 @app.get("/health")
 def health():
     if cache is None:
-        return {"status": "ok", "redis": "unavailable"}
-    try:
-        cache.ping()
-        redis_status = "ok"
-    except Exception:
         redis_status = "unavailable"
-    return {"status": "ok", "redis": redis_status}
+    else:
+        try:
+            cache.ping()
+            redis_status = "ok"
+        except Exception:
+            redis_status = "unavailable"
+    return {"status": "ok", "redis": redis_status, "models_ready": _models_loaded}
 
 
 @app.post("/verify")
@@ -260,6 +379,9 @@ def verify_claim(request: ClaimRequest, http_request: Request):
 
     if not claim:
         raise HTTPException(status_code=400, detail="Claim cannot be empty")
+
+    if _preload_started and not _preload_done.is_set():
+        _preload_done.wait(timeout=120.0)
 
     cache_key = normalize_cache_key(claim)
 
@@ -273,6 +395,20 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         except Exception as e:
             logger.warning("[Redis] Cache read failed, skipping cache: %s", e)
 
+    req_start = time.perf_counter()
+    timings = {
+        "decompose": 0.0,
+        "rewrite": 0.0,
+        "esearch": 0.0,
+        "efetch": 0.0,
+        "embed": 0.0,
+        "rerank": 0.0,
+        "verdict_judge": 0.0,
+        "explain": 0.0,
+        "total": 0.0,
+    }
+
+    t0 = time.perf_counter()
     if len(claim.split()) > 8:
         decomposition = dict(decompose_claim(claim))
     else:
@@ -282,6 +418,7 @@ def verify_claim(request: ClaimRequest, http_request: Request):
             "original_claim": claim,
             "model_used": None,
         }
+    timings["decompose"] = round(time.perf_counter() - t0, 4)
 
     decomposer_model = decomposition.pop("model_used", None)
     raw_sub_claims = [
@@ -302,17 +439,26 @@ def verify_claim(request: ClaimRequest, http_request: Request):
     use_query_rewrite = flag_enabled("QUERY_REWRITE")
 
     def _retrieve_for_subclaim(sc: str):
+        sc_timings = {"rewrite": 0.0, "esearch": 0.0, "efetch": 0.0, "embed": 0.0, "rerank": 0.0}
         if use_query_rewrite:
+            t_rw = time.perf_counter()
             rewritten = rewrite_query(sc).get("queries") or [sc]
-            return rewritten, get_similar_papers(sc, queries=rewritten)
-        return [sc], get_similar_papers(sc)
+            sc_timings["rewrite"] = round(time.perf_counter() - t_rw, 4)
+            papers = get_similar_papers(sc, queries=rewritten, timings=sc_timings)
+            return rewritten, papers, sc_timings
+        papers = get_similar_papers(sc, timings=sc_timings)
+        return None, papers, sc_timings
 
     with ThreadPoolExecutor(max_workers=3) as retrieval_executor:
         retrieval_results = list(retrieval_executor.map(_retrieve_for_subclaim, sub_claims))
 
     rewritten_queries = [item[0] for item in retrieval_results]
     papers_by_idx = [item[1] for item in retrieval_results]
+    for _, _, sc_timings in retrieval_results:
+        for stage in ("rewrite", "esearch", "efetch", "embed", "rerank"):
+            timings[stage] = round(timings[stage] + float(sc_timings.get(stage, 0.0)), 4)
 
+    t_vj = time.perf_counter()
     verdict_futures = {}
     judge_futures = {}
     with ThreadPoolExecutor(max_workers=3) as llm_executor:
@@ -323,12 +469,18 @@ def verify_claim(request: ClaimRequest, http_request: Request):
 
         verdict_raw_by_idx = {idx: fut.result() for idx, fut in verdict_futures.items()}
         judge_raw_by_idx = {idx: fut.result() for idx, fut in judge_futures.items()}
+    timings["verdict_judge"] = round(time.perf_counter() - t_vj, 4)
+
+    use_low_sim_cap = flag_enabled("LOW_SIM_CAP", default="0")
+    low_sim_threshold = parse_float_env("LOW_SIM_THRESHOLD", 0.4)
+    use_evidence_weighting = flag_enabled("EVIDENCE_WEIGHTING", default="0")
 
     sub_results = []
     sub_verdicts_full = []
     sub_judges_full = []
     verdict_models = []
     judge_models = []
+    evidence_meta = []
 
     for idx, sc in enumerate(sub_claims):
         sc_papers = papers_by_idx[idx]
@@ -342,17 +494,34 @@ def verify_claim(request: ClaimRequest, http_request: Request):
             sc_judge = {}
             verdict_model = None
             judge_model = None
+            ev_summary = compute_evidence([])
         else:
             sc_verdict = determine_final_verdict(verdict_raw_by_idx[idx], judge_raw_by_idx[idx])
             sc_judge = judge_raw_by_idx[idx]
             verdict_model = sc_verdict.pop("model_used", None)
             judge_model = sc_judge.pop("model_used", None)
+            ev_summary = compute_evidence(sc_judge.get("papers") or [])
+            if use_low_sim_cap:
+                best_sim = max(safe_float(p.get("similarity"), 0.0) for p in sc_papers)
+                if best_sim < low_sim_threshold:
+                    sc_verdict["confidence"] = min(safe_float(sc_verdict.get("confidence"), 0.0), 0.5)
+                    sc_verdict["explanation"] = (
+                        sc_verdict.get("explanation", "")
+                        + f" Note: Top study similarity ({best_sim:.2f}) is below "
+                        + f"{low_sim_threshold:.2f}; confidence capped at 0.5."
+                    )
 
         formatted_papers = format_papers(sc_papers)
         sub_verdicts_full.append(sc_verdict)
         sub_judges_full.append(sc_judge)
         verdict_models.append(verdict_model)
         judge_models.append(judge_model)
+        evidence_meta.append({
+            "support_weight": ev_summary["support_weight"],
+            "contradict_weight": ev_summary["contradict_weight"],
+            "net_score": ev_summary["net_score"],
+            "tier_counts": ev_summary["tier_counts"],
+        })
         sub_results.append({
             "sub_claim": sc,
             "verdict": sc_verdict.get("verdict", "ERROR"),
@@ -361,8 +530,9 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         })
 
     if all(not p for p in papers_by_idx):
+        timings["total"] = round(time.perf_counter() - req_start, 4)
         meta = {
-            "rewritten_queries": rewritten_queries,
+            "timings": timings,
             "model_used": {
                 "decomposer": decomposer_model,
                 "verdict": verdict_models,
@@ -370,6 +540,10 @@ def verify_claim(request: ClaimRequest, http_request: Request):
                 "explainer": None,
             },
         }
+        if use_query_rewrite:
+            meta["rewritten_queries"] = rewritten_queries
+        if use_evidence_weighting:
+            meta["evidence"] = evidence_meta
         if truncated_sub_claims:
             meta["truncated_sub_claims"] = truncated_sub_claims
         return attach_disclaimer({
@@ -405,6 +579,7 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         combined_explanation = primary_verdict.get("explanation", "") + truncation_note
         primary_explanation = combined_explanation
 
+    t_exp = time.perf_counter()
     explanation_result = explain_verdict(
         claim=claim,
         verdict=overall_verdict,
@@ -412,10 +587,16 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         explanation=combined_explanation,
         judge_result=primary_judge,
     )
+    timings["explain"] = round(time.perf_counter() - t_exp, 4)
     explainer_model = explanation_result.pop("model_used", None)
 
+    calibrated_confidence, raw_confidence = apply_calibration(overall_confidence)
+    overall_confidence = calibrated_confidence
+
+    timings["total"] = round(time.perf_counter() - req_start, 4)
+
     meta = {
-        "rewritten_queries": rewritten_queries,
+        "timings": timings,
         "model_used": {
             "decomposer": decomposer_model,
             "verdict": verdict_models,
@@ -423,6 +604,19 @@ def verify_claim(request: ClaimRequest, http_request: Request):
             "explainer": explainer_model,
         },
     }
+    if use_query_rewrite:
+        meta["rewritten_queries"] = rewritten_queries
+    if use_evidence_weighting:
+        meta["evidence"] = evidence_meta
+    if raw_confidence is not None:
+        meta["raw_confidence"] = raw_confidence
+        meta["calibrated"] = True
+    abstain_threshold = parse_optional_float_env("ABSTAIN_THRESHOLD")
+    abstained = False
+    if abstain_threshold is not None and meta.get("calibrated") and overall_confidence < abstain_threshold:
+        abstained = True
+        meta["abstained"] = True
+        meta["abstain_threshold"] = abstain_threshold
     if truncated_sub_claims:
         meta["truncated_sub_claims"] = truncated_sub_claims
 
@@ -444,6 +638,7 @@ def verify_claim(request: ClaimRequest, http_request: Request):
 
     if (
         cache is not None
+        and not abstained
         and all(papers_by_idx)
         and overall_verdict != "ERROR"
         and not any(sr["verdict"] == "ERROR" for sr in sub_results)

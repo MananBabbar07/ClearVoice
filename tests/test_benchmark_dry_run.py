@@ -45,9 +45,33 @@ def test_benchmark_claims_schema_and_constraints():
 
 def test_benchmark_dry_run_against_mock_http_server(monkeypatch):
     responses_by_claim = {
-        "claim one": {"verdict": "TRUE", "confidence": 0.9, "papers": [{"similarity": 0.81}], "cached": False},
-        "claim two": {"verdict": "TRUE", "confidence": 0.6, "papers": [{"similarity": 0.55}], "cached": False},
-        "claim three": {"verdict": "MISLEADING", "confidence": 0.7, "papers": [], "cached": True},
+        "claim one": {
+            "verdict": "TRUE",
+            "confidence": 0.9,
+            "papers": [{"similarity": 0.81}],
+            "judge": {"papers": [{"stance": "SUPPORTS"}]},
+            "sub_results": [{"sub_claim": "claim one"}],
+            "meta": {
+                "model_used": {"verdict": ["openai/gpt-oss-120b"], "judge": ["openai/gpt-oss-20b"]},
+                "timings": {"total": 1.2, "esearch": 0.3},
+            },
+            "cached": False,
+        },
+        "claim two": {
+            "verdict": "TRUE",
+            "confidence": 0.6,
+            "papers": [{"similarity": 0.55}],
+            "judge": {"papers": [{"stance": "SUPPORTS"}, {"stance": "CONTRADICTS"}]},
+            "meta": {"model_used": {"verdict": ["m-v"], "judge": ["m-j"]}},
+            "cached": False,
+        },
+        "claim three": {
+            "verdict": "MISLEADING",
+            "confidence": 0.7,
+            "papers": [],
+            "judge": {"papers": []},
+            "cached": True,
+        },
     }
 
     class MockHandler(BaseHTTPRequestHandler):
@@ -117,6 +141,15 @@ def test_benchmark_dry_run_against_mock_http_server(monkeypatch):
         assert summary["confusion_matrix"]["FALSE"]["TRUE"] == 1
         assert {"avg", "p50", "p95"} == set(summary["latency_seconds"].keys())
         assert len(report["results"]) == 3
+        assert len(report["per_claim"]) == 3
+        pc0 = report["per_claim"][0]
+        assert pc0["verdict_model"] == "openai/gpt-oss-120b"
+        assert pc0["judge_model"] == "openai/gpt-oss-20b"
+        assert pc0["judge_derived_verdict"] == "TRUE"
+        assert pc0["sub_claim_count"] == 1
+        assert pc0["timings"]["esearch"] == 0.3
+        assert report["per_claim"][1]["judge_derived_verdict"] == "MISLEADING"
+        assert report["per_claim"][2]["judge_derived_verdict"] == "INSUFFICIENT EVIDENCE"
 
         monkeypatch.setenv("BASELINE_ACCURACY", "80")
         exit_fail = benchmark.main(["--label", "baseline"])
@@ -166,7 +199,8 @@ def test_ablation_markdown_excludes_internal_dataset_from_headline():
             "wilson_ci_95": {"lower": 57.5, "upper": 80.1},
             "macro_f1": 0.69,
             "abstention_rate": 10.0,
-            "latency_seconds": {"p95": 8.5},
+            "latency_seconds": {"avg": 5.2, "p95": 8.5},
+            "mean_timings": {"esearch": 0.4, "verdict_judge": 2.1},
             "cache_counts": {"cached": 0, "uncached": 60},
         },
         {
@@ -177,7 +211,7 @@ def test_ablation_markdown_excludes_internal_dataset_from_headline():
             "wilson_ci_95": {"lower": 78.6, "upper": 95.7},
             "macro_f1": 0.89,
             "abstention_rate": 2.0,
-            "latency_seconds": {"p95": 7.1},
+            "latency_seconds": {"avg": 4.1, "p95": 7.1},
             "cache_counts": {"cached": 0, "uncached": 50},
         },
     ]

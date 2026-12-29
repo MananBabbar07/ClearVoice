@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -23,14 +24,47 @@ def extract_json(raw: str):
     return None
 
 
+def _normalize_query_text(text: str) -> str:
+    cleaned = text.replace('\\"', '"')
+    cleaned = re.sub(r"\\+", "", cleaned)
+    return cleaned.strip()
+
+
+def _has_balanced_parens_and_quotes(text: str) -> bool:
+    if text.count('"') % 2 != 0:
+        return False
+    depth = 0
+    in_quotes = False
+    for ch in text:
+        if ch == '"':
+            in_quotes = not in_quotes
+        elif not in_quotes:
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth < 0:
+                    return False
+    return depth == 0
+
+
+def _is_valid_query(text: str) -> bool:
+    if not isinstance(text, str):
+        return False
+    normalized = _normalize_query_text(text)
+    if not normalized:
+        return False
+    return _has_balanced_parens_and_quotes(normalized)
+
+
 def _is_valid_queries_response(raw: str) -> bool:
     parsed = extract_json(raw)
     if not isinstance(parsed, dict):
         return False
     queries = parsed.get("queries")
-    if not isinstance(queries, list) or not (1 <= len(queries) <= 3):
+    if not isinstance(queries, list) or not (1 <= len(queries) <= 2):
         return False
-    return all(isinstance(q, str) and bool(q.strip()) for q in queries)
+    return all(_is_valid_query(q) for q in queries)
 
 
 def _clean_queries(queries: list, fallback: str) -> list[str]:
@@ -39,31 +73,34 @@ def _clean_queries(queries: list, fallback: str) -> list[str]:
     for item in queries:
         if not isinstance(item, str):
             continue
-        text = item.strip()
+        text = _normalize_query_text(item)
+        if not _is_valid_query(text):
+            continue
         key = text.lower()
-        if text and key not in seen:
+        if key not in seen:
             seen.add(key)
             cleaned.append(text)
-        if len(cleaned) >= 3:
+        if len(cleaned) >= 2:
             break
     return cleaned if cleaned else [fallback]
 
 
 def rewrite_query(sub_claim: str) -> dict:
     prompt = (
-        "You are a biomedical information retrieval specialist. Convert the health claim into up to 3 "
+        "You are a biomedical information retrieval specialist. Convert the health claim into at most 2 "
         "PubMed search queries.\n\n"
         f'SUB-CLAIM: "{sub_claim}"\n\n'
         "Instructions:\n"
         "- Extract only the key biomedical entities present in the claim (intervention, condition, outcome).\n"
         "- Do not invent entities, mechanisms, drugs, or diseases not implied by the claim.\n"
-        "- Produce up to 3 distinct PubMed queries:\n"
+        "- Produce at most 2 distinct PubMed queries:\n"
         "  1. One precise boolean query combining core terms with AND/OR.\n"
-        "  2. One broader query using simpler core terms.\n"
-        "  3. One query using standard biomedical synonyms or MeSH-style terms.\n\n"
+        "  2. One short keyword query using core terms.\n"
+        "- Put parentheses around every OR group, e.g. (termA OR termB) AND termC.\n"
+        "- Do not include MeSH tags.\n\n"
         "Respond in this exact JSON format:\n"
         "{\n"
-        '    "queries": ["query 1", "query 2", "query 3"]\n'
+        '    "queries": ["boolean query", "short keyword query"]\n'
         "}\n\n"
         "Respond with JSON only. No extra text, no markdown formatting, no backticks."
     )

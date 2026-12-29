@@ -43,10 +43,20 @@ def reset_global_state():
     groq_client._unavailable.clear()
     retrieval._reranker = None
     retrieval._reranker_model_name = None
+    main_module._preload_started = False
+    main_module._models_loaded = False
+    main_module._preload_done.clear()
+    main_module._calibration_data = None
+    main_module._calibration_attempted = False
     yield
     groq_client._unavailable.clear()
     retrieval._reranker = None
     retrieval._reranker_model_name = None
+    main_module._preload_started = False
+    main_module._models_loaded = False
+    main_module._preload_done.clear()
+    main_module._calibration_data = None
+    main_module._calibration_attempted = False
 
 
 @pytest.fixture
