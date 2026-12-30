@@ -84,6 +84,7 @@ Respond with JSON only. No extra text, no markdown formatting, no backticks."""
         response_format={"type": "json_object"},
         models=JUDGE_MODELS,
         validator=(lambda r: _is_valid_judge_response(r, len(papers))) if papers else None,
+        agent="judge",
     )
 
     result = extract_json(raw)

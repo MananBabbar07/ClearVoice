@@ -29,13 +29,13 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 import groq_client
 import retrieval
 import verify
-from agents import decomposer, explainer, judge
+from agents import decomposer, explainer, judge, query_rewriter
 
 import backend.main as main_module
 
 
 @pytest.fixture(autouse=True)
-def reset_unavailable_models():
+def reset_global_state():
     groq_client._unavailable.clear()
     yield
     groq_client._unavailable.clear()
@@ -84,4 +84,5 @@ def mock_call_groq(monkeypatch):
     monkeypatch.setattr(judge, "call_groq", mock)
     monkeypatch.setattr(decomposer, "call_groq", mock)
     monkeypatch.setattr(explainer, "call_groq", mock)
+    monkeypatch.setattr(query_rewriter, "call_groq", mock)
     return mock

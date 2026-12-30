@@ -2,11 +2,11 @@ import logging
 import os
 import threading
 import time
+from typing import Optional
 
 import numpy as np
 from Bio import Entrez
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
 
 load_dotenv()
 
@@ -17,7 +17,7 @@ ncbi_api_key = os.getenv("NCBI_API_KEY")
 if ncbi_api_key:
     Entrez.api_key = ncbi_api_key
 
-model = SentenceTransformer("NeuML/pubmedbert-base-embeddings")
+model = None
 
 _entrez_lock = threading.Lock()
 _embed_lock = threading.Lock()
@@ -33,6 +33,16 @@ TARGET_STUDY_TYPES = [
     "Case Reports",
     "Observational Study",
 ]
+
+
+def _get_embedder():
+    global model
+    with _embed_lock:
+        if model is None:
+            from sentence_transformers import SentenceTransformer
+
+            model = SentenceTransformer("NeuML/pubmedbert-base-embeddings")
+        return model
 
 
 def map_study_type(publication_types: list) -> str:
@@ -91,6 +101,27 @@ def search_pubmed_live(query: str, max_results: int = 20) -> list:
         return []
 
 
+def search_pubmed_queries(
+    queries: list[str],
+    max_results_per_query: int = 20,
+    max_candidates: int = 30,
+) -> list[str]:
+    merged: list[str] = []
+    seen = set()
+    for query in queries:
+        q = query.strip() if isinstance(query, str) else ""
+        if not q:
+            continue
+        for pmid in search_pubmed_live(q, max_results=max_results_per_query):
+            pmid_str = str(pmid)
+            if pmid_str not in seen:
+                seen.add(pmid_str)
+                merged.append(pmid_str)
+                if len(merged) >= max_candidates:
+                    return merged
+    return merged
+
+
 def fetch_abstracts_live(pmids: list) -> list:
     if not pmids:
         return []
@@ -137,28 +168,54 @@ def fetch_abstracts_live(pmids: list) -> list:
         return []
 
 
-def get_similar_papers(claim: str, top_k: int = 5) -> list:
+def get_similar_papers(
+    claim: str,
+    top_k: int = 5,
+    queries: Optional[list[str]] = None,
+    timings: Optional[dict] = None,
+) -> list:
     try:
         sim_threshold = float(os.getenv("SIM_THRESHOLD", "0.30"))
     except ValueError:
         sim_threshold = 0.30
 
-    with _embed_lock:
-        claim_embedding = model.encode(claim).tolist()
+    if timings is not None:
+        timings.setdefault("esearch", 0.0)
+        timings.setdefault("efetch", 0.0)
+        timings.setdefault("embed", 0.0)
 
-    pmids = search_pubmed_live(claim, max_results=20)
+    t0 = time.perf_counter()
+    embedder = _get_embedder()
+    with _embed_lock:
+        claim_embedding = embedder.encode(claim).tolist()
+    if timings is not None:
+        timings["embed"] = round(timings["embed"] + (time.perf_counter() - t0), 4)
+
+    t0 = time.perf_counter()
+    if queries:
+        pmids = search_pubmed_queries(queries, max_results_per_query=20, max_candidates=30)
+    else:
+        pmids = search_pubmed_live(claim, max_results=20)
+    if timings is not None:
+        timings["esearch"] = round(timings["esearch"] + (time.perf_counter() - t0), 4)
 
     if not pmids:
         return []
 
+    t0 = time.perf_counter()
     papers = fetch_abstracts_live(pmids)
+    if timings is not None:
+        timings["efetch"] = round(timings["efetch"] + (time.perf_counter() - t0), 4)
 
     if not papers:
         return []
 
+    t0 = time.perf_counter()
     abstracts = [p["abstract"] for p in papers]
     with _embed_lock:
-        embeddings = model.encode(abstracts, batch_size=16).tolist()
+        embeddings = embedder.encode(abstracts, batch_size=16).tolist()
+    if timings is not None:
+        timings["embed"] = round(timings["embed"] + (time.perf_counter() - t0), 4)
 
     scored = []
     for paper, embedding in zip(papers, embeddings):

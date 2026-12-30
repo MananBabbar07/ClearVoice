@@ -1,0 +1,294 @@
+{
+  "CONFIG": "both",
+  "summary": {
+    "CONFIG": "both",
+    "dataset": "benchmark_smoke.json",
+    "dataset_type": "external",
+    "api_url": "http://127.0.0.1:8000",
+    "total": 10,
+    "correct": 8,
+    "errors": 0,
+    "overall_accuracy": 80.0,
+    "wilson_ci_95": {
+      "lower": 49.02,
+      "upper": 94.33
+    },
+    "baseline_accuracy": 0.0,
+    "macro_f1": 0.8222,
+    "per_class_metrics": {
+      "TRUE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "FALSE": {
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3
+      },
+      "MISLEADING": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "INSUFFICIENT EVIDENCE": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 3
+      }
+    },
+    "per_category_accuracy": {
+      "insufficient": {
+        "total": 3,
+        "correct": 2,
+        "accuracy": 66.67
+      },
+      "false": {
+        "total": 3,
+        "correct": 2,
+        "accuracy": 66.67
+      },
+      "true": {
+        "total": 4,
+        "correct": 4,
+        "accuracy": 100.0
+      }
+    },
+    "confusion_matrix": {
+      "TRUE": {
+        "TRUE": 4,
+        "FALSE": 0,
+        "MISLEADING": 0,
+        "INSUFFICIENT EVIDENCE": 0,
+        "ERROR": 0
+      },
+      "FALSE": {
+        "TRUE": 0,
+        "FALSE": 2,
+        "MISLEADING": 1,
+        "INSUFFICIENT EVIDENCE": 0,
+        "ERROR": 0
+      },
+      "MISLEADING": {
+        "TRUE": 0,
+        "FALSE": 0,
+        "MISLEADING": 0,
+        "INSUFFICIENT EVIDENCE": 0,
+        "ERROR": 0
+      },
+      "INSUFFICIENT EVIDENCE": {
+        "TRUE": 0,
+        "FALSE": 1,
+        "MISLEADING": 0,
+        "INSUFFICIENT EVIDENCE": 2,
+        "ERROR": 0
+      }
+    },
+    "abstention_rate": 20.0,
+    "cache_counts": {
+      "cached": 0,
+      "uncached": 10
+    },
+    "latency_seconds": {
+      "avg": 46.38,
+      "p50": 32.19,
+      "p95": 131.29
+    }
+  },
+  "results": [
+    {
+      "id": 58,
+      "claim": "The ureABIEFGH gene cluster is induced by nickel (II) ion.",
+      "category": "insufficient",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": true,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 199.25,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(\"ureABIEFGH\"[Title/Abstract] OR \"ureABIEFGH gene cluster\"[Title/Abstract]) AND (\"nickel\"[Title/Abstract] OR \"Ni2+\"[Title/Abstract]) AND (induced[Title/Abstract] OR induction[Title/Abstract])",
+          "ureABIEFGH nickel induction",
+          "\"Nickel\"[Mesh] AND \"Gene Expression Regulation, Bacterial\"[Mesh] AND \"ureABIEFGH\"[Title/Abstract]"
+        ]
+      ]
+    },
+    {
+      "id": 29,
+      "claim": "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.",
+      "category": "insufficient",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": true,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 7.73,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(Golli OR \"Golli-MBP\") AND \"T cells\" AND anergy AND (calcium OR Ca2+)",
+          "Golli T cells calcium anergy",
+          "(Golli protein[tiab] OR myelin basic protein[tiab]) AND T lymphocytes[MeSH Terms] AND Anergy[MeSH Terms] AND Calcium, Intracellular[MeSH Terms]"
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "claim": "TNFAIP3 is a tumor suppressor in glioblastoma.",
+      "category": "false",
+      "expected": "FALSE",
+      "predicted": "MISLEADING",
+      "correct": false,
+      "confidence": 0.7,
+      "top_similarity": 0.54,
+      "time_seconds": 24.37,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "TNFAIP3 AND glioblastoma AND (\"tumor suppressor\" OR suppressor)",
+          "TNFAIP3 glioblastoma",
+          "TNFAIP3[Gene] AND Glioblastoma[Mesh] AND Tumor Suppressor Genes[Mesh]"
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "claim": "Synaptic activity enhances local release of brain derived neurotrophic factor from postsynaptic dendrites.",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "TRUE",
+      "correct": true,
+      "confidence": 0.92,
+      "top_similarity": 0.67,
+      "time_seconds": 20.57,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(\"synaptic activity\" OR \"neuronal activity\") AND \"brain-derived neurotrophic factor\" AND (\"local release\" OR secretion) AND \"postsynaptic dendrite*\"",
+          "synaptic activity BDNF release",
+          "(\"Synaptic Transmission\"[Mesh] OR \"Neuronal Activity\"[Mesh]) AND \"Brain-Derived Neurotrophic Factor\"[Mesh] AND (\"Dendrites\"[Mesh] AND \"Postsynaptic Membrane\"[Mesh]) AND \"Secretion\"[Mesh]"
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "claim": "CCL19 is absent within dLNs.",
+      "category": "insufficient",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "FALSE",
+      "correct": false,
+      "confidence": 0.9,
+      "top_similarity": 0.3,
+      "time_seconds": 16.89,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(CCL19[Title/Abstract] OR MIP-3beta[Title/Abstract]) AND (\"draining lymph node\"[Title/Abstract] OR dLN[Title/Abstract]) AND (absent[Title/Abstract] OR deficient[Title/Abstract] OR lack[Title/Abstract])",
+          "CCL19 draining lymph node",
+          "\"CCL19 protein\"[MeSH Terms] AND \"Lymph Nodes, Draining\"[MeSH Terms] AND (\"Expression, Low\"[MeSH Terms] OR absent[Title/Abstract])"
+        ]
+      ]
+    },
+    {
+      "id": 1,
+      "claim": "A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.",
+      "category": "false",
+      "expected": "FALSE",
+      "predicted": "FALSE",
+      "correct": true,
+      "confidence": 0.73,
+      "top_similarity": 0.57,
+      "time_seconds": 48.23,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(\"microerythrocyte count\" OR microcytosis) AND (\"alpha thalassemia\" OR \"alpha+ thalassemia\" OR \"alpha thalassemia trait\") AND (\"severe anemia\" OR \"anemia severity\" OR susceptibility)",
+          "microcytosis AND alpha thalassemia AND anemia",
+          "\"Microcytosis\"[Mesh] AND \"Thalassemia, Alpha\"[Mesh] AND \"Anemia\"[Mesh]"
+        ]
+      ]
+    },
+    {
+      "id": 51,
+      "claim": "Enhanced early production of inflammatory chemokines improves viral control in the lung.",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "TRUE",
+      "correct": true,
+      "confidence": 0.78,
+      "top_similarity": 0.46,
+      "time_seconds": 43.33,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(inflammatory chemokine* OR chemokine*) AND early production AND viral control AND lung",
+          "chemokine lung virus",
+          "(Chemokines[Mesh] OR Inflammatory Mediators[Mesh]) AND Respiratory Tract Infections[Mesh] AND (Viral Load[Mesh] OR Virus Replication[Mesh])"
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "claim": "Participating in six months of physical activity improves cognitive functioning.",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "TRUE",
+      "correct": true,
+      "confidence": 0.78,
+      "top_similarity": 0.6,
+      "time_seconds": 39.03,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(\"physical activity\" OR exercise) AND (\"cognitive function\" OR cognition OR \"cognitive performance\") AND (\"six months\" OR \"6 months\" OR longitudinal)",
+          "physical activity cognition",
+          "\"Physical Activity\"[Mesh] AND \"Cognition\"[Mesh] AND \"Time Factors\"[Mesh]"
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "claim": "LDL cholesterol has no involvement in the development of cardiovascular disease.",
+      "category": "false",
+      "expected": "FALSE",
+      "predicted": "FALSE",
+      "correct": true,
+      "confidence": 0.97,
+      "top_similarity": 0.7,
+      "time_seconds": 35.46,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(\\\"LDL cholesterol\\\" OR \\\"low density lipoprotein\\\") AND (\\\"cardiovascular disease\\\" OR CVD) AND (\\\"no association\\\" OR \\\"not associated\\\" OR \\\"no involvement\\\")",
+          "LDL cholesterol AND cardiovascular disease",
+          "(\\\"Low-Density Lipoprotein\\\"[MeSH Terms] OR \\\"LDL cholesterol\\\") AND (\\\"Cardiovascular Diseases\\\"[MeSH Terms] OR CVD) AND (\\\"no association\\\"[Title/Abstract] OR \\\"not associated\\\"[Title/Abstract])"
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "claim": "N348I mutations cause resistance to zidovudine (AZT).",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "TRUE",
+      "correct": true,
+      "confidence": 0.95,
+      "top_similarity": 0.74,
+      "time_seconds": 28.91,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "(N348I) AND (zidovudine OR AZT) AND resistance",
+          "N348I mutation zidovudine resistance",
+          "(\"Reverse Transcriptase, HIV\"[Mesh] OR \"HIV-1 Reverse Transcriptase\"[Mesh]) AND \"Zidovudine\"[Mesh] AND \"Drug Resistance, Microbial\"[Mesh] AND N348I"
+        ]
+      ]
+    }
+  ]
+}

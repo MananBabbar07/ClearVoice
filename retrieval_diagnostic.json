@@ -1,0 +1,3317 @@
+{
+  "datasets": [
+    {
+      "dataset": "benchmark_scifact.json",
+      "limit_per_label": 15,
+      "seed": 42,
+      "sim_threshold": 0.3,
+      "sample_size": 45,
+      "summary_by_label": {
+        "FALSE": {
+          "n": 15,
+          "zero_raw_pmids": 5,
+          "zero_raw_pct": 33.33,
+          "zero_rewritten_pmids": 0,
+          "zero_rewritten_pct": 0.0,
+          "zero_after_sim_filter": 0,
+          "zero_after_sim_pct": 0.0
+        },
+        "INSUFFICIENT EVIDENCE": {
+          "n": 15,
+          "zero_raw_pmids": 10,
+          "zero_raw_pct": 66.67,
+          "zero_rewritten_pmids": 2,
+          "zero_rewritten_pct": 13.33,
+          "zero_after_sim_filter": 3,
+          "zero_after_sim_pct": 20.0
+        },
+        "TRUE": {
+          "n": 15,
+          "zero_raw_pmids": 4,
+          "zero_raw_pct": 26.67,
+          "zero_rewritten_pmids": 2,
+          "zero_rewritten_pct": 13.33,
+          "zero_after_sim_filter": 2,
+          "zero_after_sim_pct": 13.33
+        }
+      },
+      "claims": [
+        {
+          "id": 16,
+          "claim": "LDL cholesterol has no involvement in the development of cardiovascular disease.",
+          "label": "FALSE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(LDL cholesterol OR LDL) AND (cardiovascular disease OR CVD OR heart disease)",
+              "pmid_count": 20
+            },
+            {
+              "query": "LDL cholesterol cardiovascular disease",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 27,
+          "above_sim_threshold": 22,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "33966809",
+              "similarity": 0.6967,
+              "title": "LDL cholesterol and atherosclerosis: The evidence."
+            },
+            {
+              "pmid": "35938775",
+              "similarity": 0.6538,
+              "title": "Assessing cardiovascular disease: looking beyond cholesterol."
+            },
+            {
+              "pmid": "33305711",
+              "similarity": 0.6435,
+              "title": "Relationship between Hyperlipidemia, Cardiovascular Disease and Stroke: A Systematic Review."
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "claim": "A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(microerythrocyte count) AND (alpha thalassemia) AND (homozygous) AND (severe anemia)",
+              "pmid_count": 1
+            },
+            {
+              "query": "microerythrocyte count alpha thalassemia severe anemia",
+              "pmid_count": 1
+            }
+          ],
+          "merged_pmid_count": 1,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 1,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "18351796",
+              "similarity": 0.6401,
+              "title": "Increased microerythrocyte count in homozygous alpha(+)-thalassaemia contributes to protection against severe malarial anaemia."
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "claim": "TNFAIP3 is a tumor suppressor in glioblastoma.",
+          "label": "FALSE",
+          "raw_pmid_count": 3,
+          "rewritten_queries": [
+            {
+              "query": "(TNFAIP3) AND (glioblastoma) AND (tumor suppressor)",
+              "pmid_count": 3
+            },
+            {
+              "query": "TNFAIP3 glioblastoma tumor suppressor",
+              "pmid_count": 3
+            }
+          ],
+          "merged_pmid_count": 3,
+          "abstracts_after_length_filter": 3,
+          "above_sim_threshold": 1,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "20186265",
+              "similarity": 0.5433,
+              "title": "Targeting A20 decreases glioma stem cell survival and tumor growth."
+            },
+            {
+              "pmid": "30899304",
+              "similarity": 0.2754,
+              "title": "MiR-21, miR-34a, miR-125b, miR-181d and miR-648 levels inversely correlate with MGMT and TP53 expression in primary glioblastoma patients."
+            },
+            {
+              "pmid": "41580503",
+              "similarity": 0.2439,
+              "title": "MGMT upregulation mediates Temozolomide resistance conferred USP5 dependency."
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "claim": "Leuko-increased blood increases infectious complications in red blood cell transfusion.",
+          "label": "FALSE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(leukocyte enriched blood OR leuko-increased blood) AND red blood cell transfusion AND infectious complications",
+              "pmid_count": 20
+            },
+            {
+              "query": "leukocyte enriched blood red blood cell transfusion infectious complications",
+              "pmid_count": 2
+            }
+          ],
+          "merged_pmid_count": 22,
+          "abstracts_after_length_filter": 19,
+          "above_sim_threshold": 11,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "37644882",
+              "similarity": 0.5989,
+              "title": "Increased red blood cell alloimmunization rates in transfused aplastic anemia and myelofibrosis patients."
+            },
+            {
+              "pmid": "42739850",
+              "similarity": 0.5181,
+              "title": "Potential Health Consequences of Regular Blood Donation: Current Evidence and Remaining Uncertainties."
+            },
+            {
+              "pmid": "29090247",
+              "similarity": 0.5159,
+              "title": "Perioperative red blood cell transfusion in orofacial surgery."
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "claim": "Transplanted human glial progenitor cells are incapable of forming a neural network with host animals' neurons.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(human glial progenitor cells OR glial progenitor cells) AND transplantation AND (neural network OR synaptic integration) AND (host neurons OR host animal neurons)",
+              "pmid_count": 20
+            },
+            {
+              "query": "human glial progenitor cells transplantation neural network host neurons",
+              "pmid_count": 8
+            }
+          ],
+          "merged_pmid_count": 20,
+          "abstracts_after_length_filter": 20,
+          "above_sim_threshold": 16,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "42854796",
+              "similarity": 0.5802,
+              "title": "Long-lasting survival, migration and functional maturation of transplanted human reprogrammed neurons in vivo."
+            },
+            {
+              "pmid": "24508416",
+              "similarity": 0.5714,
+              "title": "GABAergic interneuron transplants to study development and treat disease."
+            },
+            {
+              "pmid": "21124963",
+              "similarity": 0.5602,
+              "title": "Long-term survival of human neural stem cells in the ischemic rat brain upon transient immunosuppression."
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "claim": "Normal expression of RUNX1 has tumor-promoting effects.",
+          "label": "FALSE",
+          "raw_pmid_count": 3,
+          "rewritten_queries": [
+            {
+              "query": "(RUNX1) AND (normal expression) AND (tumor promotion OR cancer)",
+              "pmid_count": 20
+            },
+            {
+              "query": "RUNX1 normal expression tumor promotion",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 21,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "30515788",
+              "similarity": 0.6118,
+              "title": "RUNX1-dependent mechanisms in biological control and dysregulation in cancer."
+            },
+            {
+              "pmid": "31991535",
+              "similarity": 0.5817,
+              "title": "RUNX1 Dosage in Development and Cancer."
+            },
+            {
+              "pmid": "26735887",
+              "similarity": 0.5777,
+              "title": "RUNX1 and FOXP3 interplay regulates expression of breast cancer related genes."
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "claim": "AMP-activated protein kinase (AMPK) activation increases inflammation-related fibrosis in the lungs.",
+          "label": "FALSE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(AMPK OR \"AMP-activated protein kinase\") AND activation AND (lung OR pulmonary) AND fibrosis AND inflammation",
+              "pmid_count": 20
+            },
+            {
+              "query": "AMPK activation lung fibrosis inflammation",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 25,
+          "abstracts_after_length_filter": 25,
+          "above_sim_threshold": 20,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "28709692",
+              "similarity": 0.691,
+              "title": "AMPK orchestrates an elaborate cascade protecting tissue from fibrosis and aging."
+            },
+            {
+              "pmid": "37917219",
+              "similarity": 0.6587,
+              "title": "AMPK signaling inhibits the differentiation of myofibroblasts: impact on age-related tissue fibrosis and degeneration."
+            },
+            {
+              "pmid": "23041647",
+              "similarity": 0.6266,
+              "title": "Metformin reduces airway inflammation and remodeling via activation of AMP-activated protein kinase."
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "claim": "Combination nicotine replacement therapies with varenicline or bupropion lead to significantly higher long-term abstinence rates at 52 weeks than varenicline monotherapy.",
+          "label": "FALSE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(nicotine replacement therapy) AND (varenicline OR bupropion) AND (smoking cessation) AND (abstinence) AND (52 weeks)",
+              "pmid_count": 20
+            },
+            {
+              "query": "nicotine replacement therapy varenicline bupropion smoking cessation abstinence 52 weeks",
+              "pmid_count": 16
+            }
+          ],
+          "merged_pmid_count": 26,
+          "abstracts_after_length_filter": 25,
+          "above_sim_threshold": 25,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "33538831",
+              "similarity": 0.7317,
+              "title": "Effectiveness of Varenicline Versus Combination Nicotine Replacement Therapy for Smoking Cessation: One-Year Outcomes in a Smoking Cessation Clinic in Taiwan."
+            },
+            {
+              "pmid": "18263663",
+              "similarity": 0.6916,
+              "title": "Varenicline versus transdermal nicotine patch for smoking cessation: results from a randomised open-label trial."
+            },
+            {
+              "pmid": "38935378",
+              "similarity": 0.6731,
+              "title": "Varenicline and Nicotine Replacement Therapy for Smokers Admitted to Hospitals: A Randomized Clinical Trial."
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "claim": "Silencing of Bcl2 is important for the maintenance and progression of tumors.",
+          "label": "FALSE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(Bcl2 AND silencing) AND (tumor OR cancer) AND (maintenance OR progression)",
+              "pmid_count": 20
+            },
+            {
+              "query": "Bcl2 silencing tumor progression",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 28,
+          "abstracts_after_length_filter": 28,
+          "above_sim_threshold": 3,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "25379618",
+              "similarity": 0.3923,
+              "title": "Tumor suppressors in follicular lymphoma."
+            },
+            {
+              "pmid": "32003677",
+              "similarity": 0.337,
+              "title": "Cancer Fighting SiRNA-RRM2 Loaded Nanorobots."
+            },
+            {
+              "pmid": "12717346",
+              "similarity": 0.3232,
+              "title": "The role of PTEN in the progression and survival of prostate cancer."
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "claim": "Reduced responsiveness to interleukin-2 in regulatory T cells is associated with greater resistance to autoimmune diseases such as Type 1 Diabetes.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(interleukin-2 OR IL-2) AND (regulatory T cells OR Tregs) AND (type 1 diabetes OR autoimmune disease)",
+              "pmid_count": 20
+            },
+            {
+              "query": "interleukin-2 regulatory T cells type 1 diabetes",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 27,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "25344788",
+              "similarity": 0.6736,
+              "title": "Interleukin 2 in the pathogenesis and therapy of type 1 diabetes."
+            },
+            {
+              "pmid": "27664043",
+              "similarity": 0.6582,
+              "title": "Restoring Regulatory T Cells in Type 1 Diabetes."
+            },
+            {
+              "pmid": "26793191",
+              "similarity": 0.6435,
+              "title": "Antigen-Specific Regulatory T Cells and Low Dose of IL-2 in Treatment of Type 1 Diabetes."
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "claim": "High levels of CRP reduces the risk of exacerbations in chronic obstructive pulmonary disease (COPD).",
+          "label": "FALSE",
+          "raw_pmid_count": 8,
+          "rewritten_queries": [
+            {
+              "query": "(CRP OR \"C-reactive protein\") AND (COPD OR \"chronic obstructive pulmonary disease\") AND (exacerbations)",
+              "pmid_count": 20
+            },
+            {
+              "query": "CRP COPD exacerbations",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 29,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "37377829",
+              "similarity": 0.7043,
+              "title": "Haematological and Inflammatory Biomarkers Among Stable COPD and Acute Exacerbations of COPD Patients."
+            },
+            {
+              "pmid": "17540785",
+              "similarity": 0.7023,
+              "title": "Exacerbations of chronic obstructive pulmonary disease."
+            },
+            {
+              "pmid": "19532026",
+              "similarity": 0.6957,
+              "title": "C-reactive protein and copeptin: prognostic predictors in chronic obstructive pulmonary disease exacerbations."
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "claim": "Mutant mice lacking SVCT2 have greatly increased ascorbic acid levels in both brain and adrenals.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(SVCT2 OR \"sodium-dependent vitamin C transporter 2\") AND (knockout OR mutant) AND (mouse OR mice) AND (ascorbic acid) AND (brain OR adrenal)",
+              "pmid_count": 19
+            },
+            {
+              "query": "SVCT2 knockout mouse ascorbic acid brain adrenal",
+              "pmid_count": 1
+            }
+          ],
+          "merged_pmid_count": 19,
+          "abstracts_after_length_filter": 19,
+          "above_sim_threshold": 18,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "12897061",
+              "similarity": 0.642,
+              "title": "Impaired adrenal catecholamine system function in mice with deficiency of the ascorbic acid transporter (SVCT2)."
+            },
+            {
+              "pmid": "15666839",
+              "similarity": 0.563,
+              "title": "Vitamin C is an important cofactor for both adrenal cortex and adrenal medulla."
+            },
+            {
+              "pmid": "15333707",
+              "similarity": 0.557,
+              "title": "Gender and sodium-ascorbate transporter isoforms determine ascorbate concentrations in mice."
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "claim": "Taking 400mg of \u03b1-tocopheryl acetate helps to prevent prostate cancer.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\u03b1-tocopheryl acetate OR \"alpha-tocopheryl acetate\") AND \"prostate cancer\" AND prevention",
+              "pmid_count": 20
+            },
+            {
+              "query": "\u03b1-tocopheryl acetate prostate cancer prevention",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 27,
+          "abstracts_after_length_filter": 27,
+          "above_sim_threshold": 14,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "26582657",
+              "similarity": 0.5025,
+              "title": "Dietary tocopherols inhibit PhIP-induced prostate carcinogenesis in CYP1A-humanized mice."
+            },
+            {
+              "pmid": "10332921",
+              "similarity": 0.4992,
+              "title": "Vitamin E, alpha- and gamma-tocopherol, and prostate cancer."
+            },
+            {
+              "pmid": "21466429",
+              "similarity": 0.4777,
+              "title": "Cancer preventive effects of vitamin E."
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "claim": "PD-1 triggering on monocytes reduces IL-10 production by monocytes.",
+          "label": "FALSE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(PD-1 OR \"programmed cell death protein 1\") AND monocytes AND (IL-10 OR \"interleukin-10\") AND (reduction OR decrease OR lower)",
+              "pmid_count": 20
+            },
+            {
+              "query": "PD-1 monocytes IL-10 reduction",
+              "pmid_count": 7
+            }
+          ],
+          "merged_pmid_count": 24,
+          "abstracts_after_length_filter": 24,
+          "above_sim_threshold": 12,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "28507805",
+              "similarity": 0.5904,
+              "title": "Generation and functional characterization of MDSC-like cells."
+            },
+            {
+              "pmid": "23056139",
+              "similarity": 0.4874,
+              "title": "Cytotoxic activity of dendritic cells as a possible mechanism of negative regulation of T lymphocytes in pulmonary tuberculosis."
+            },
+            {
+              "pmid": "30796203",
+              "similarity": 0.4441,
+              "title": "Tumor-derived exosomal HMGB1 promotes esophageal squamous cell carcinoma progression through inducing PD1<sup>+</sup> TAM expansion."
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "claim": "CR is associated with higher methylation age.",
+          "label": "FALSE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(caloric restriction OR CR) AND (\"methylation age\" OR \"epigenetic age\")",
+              "pmid_count": 16
+            },
+            {
+              "query": "CR methylation age",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 11,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "41432313",
+              "similarity": 0.4621,
+              "title": "Graded Calorie Restriction Causes Graded Slowing of Epigenetic Ageing in Mice."
+            },
+            {
+              "pmid": "28912502",
+              "similarity": 0.4067,
+              "title": "Caloric restriction delays age-related methylation drift."
+            },
+            {
+              "pmid": "33179594",
+              "similarity": 0.3983,
+              "title": "A rat epigenetic clock recapitulates phenotypic aging and co-localizes with heterochromatin."
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "claim": "Microarray results from culture-amplified mixtures of serotypes correlate poorly with microarray results from uncultured mixtures.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(microarray) AND (culture-amplified OR cultured) AND (serotype* OR strain*) AND (uncultured OR direct) AND (correlation OR concordance OR agreement) AND (poor OR low OR discordance)",
+              "pmid_count": 3
+            },
+            {
+              "query": "microarray culture-amplified serotype uncultured correlation",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 3,
+          "abstracts_after_length_filter": 3,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "32643026",
+              "similarity": 0.2567,
+              "title": "Performance of the Hologic Panther Fusion\u00ae MRSA Assay for the nasal screening of methicillin-sensitive and methicillin-resistant Staphylococcus aureus carriage."
+            },
+            {
+              "pmid": "26555649",
+              "similarity": 0.1428,
+              "title": "Genotypic assessment of drug-resistant tuberculosis in Baghdad and other Iraqi provinces using low-cost and low-density DNA microarrays."
+            },
+            {
+              "pmid": "17178835",
+              "similarity": -0.0933,
+              "title": "Neuropilin-1 is a direct target of the transcription factor E2F1 during cerebral ischemia-induced neuronal death in vivo."
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "claim": "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Golli OR \"Golli-deficient\") AND (\"T cells\" OR \"T-cell\") AND (Ca2+ OR calcium) AND (anergy OR \"anergic phenotype\") AND (\"adaptive immune response\")",
+              "pmid_count": 0
+            },
+            {
+              "query": "Golli T cells Ca2+ anergy adaptive immune response",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 49,
+          "claim": "The loss of the TET protein functions may have dire biological consequences, such as myeloid cancers.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(TET1 OR TET2 OR TET3 OR \"TET protein\") AND (loss OR deficiency) AND (myeloid cancer OR myeloid leukemia OR myeloid neoplasm)",
+              "pmid_count": 20
+            },
+            {
+              "query": "TET loss myeloid cancer",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 25,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "33509440",
+              "similarity": 0.6138,
+              "title": "TET-dioxygenase deficiency in oncogenesis and its targeting for tumor-selective therapeutics."
+            },
+            {
+              "pmid": "26607761",
+              "similarity": 0.6022,
+              "title": "Acute loss of TET function results in aggressive myeloid cancer in mice."
+            },
+            {
+              "pmid": "26552488",
+              "similarity": 0.5853,
+              "title": "Functions of TET Proteins in Hematopoietic Transformation."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "claim": "Up-regulation of the p53 pathway and related molecular events casues cancer resistance and results in a significantly shortened lifespan marked by senescent cells and accelerated organismal aging.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(p53 OR \"p53 pathway\") AND (\"cancer resistance\" OR \"tumor resistance\") AND (senescence OR \"senescent cells\") AND (\"accelerated aging\" OR \"organismal aging\") AND (\"shortened lifespan\" OR \"reduced lifespan\")",
+              "pmid_count": 0
+            },
+            {
+              "query": "p53 upregulation cancer resistance senescence aging lifespan",
+              "pmid_count": 7
+            }
+          ],
+          "merged_pmid_count": 7,
+          "abstracts_after_length_filter": 7,
+          "above_sim_threshold": 4,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "22805162",
+              "similarity": 0.5698,
+              "title": "SnoN activates p53 directly to regulate aging and tumorigenesis."
+            },
+            {
+              "pmid": "17934462",
+              "similarity": 0.4374,
+              "title": "DAF-16/FOXO targets genes that regulate tumor growth in Caenorhabditis elegans."
+            },
+            {
+              "pmid": "10490832",
+              "similarity": 0.4323,
+              "title": "Murine fibroblasts lacking p21 undergo senescence and are resistant to transformation by oncogenic Ras."
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "claim": "The ureABIEFGH gene cluster is induced by nickel (II) ion.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(ureABIEFGH) AND (nickel OR \"nickel (II)\" OR Ni2+)",
+              "pmid_count": 1
+            },
+            {
+              "query": "ureABIEFGH nickel",
+              "pmid_count": 1
+            }
+          ],
+          "merged_pmid_count": 1,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 1,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "10844692",
+              "similarity": 0.4889,
+              "title": "Identification of the urease operon in Helicobacter pylori and its control by mRNA decay in response to pH."
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "claim": "Febrile seizures increase the threshold for development of epilepsy.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(febrile seizures OR febrile seizure) AND (epilepsy OR epileptogenesis)",
+              "pmid_count": 20
+            },
+            {
+              "query": "febrile seizures epilepsy",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 29,
+          "abstracts_after_length_filter": 28,
+          "above_sim_threshold": 28,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "9551293",
+              "similarity": 0.6908,
+              "title": "Febrile seizures: genetics and relationship to other epilepsy syndromes."
+            },
+            {
+              "pmid": "32748466",
+              "similarity": 0.6654,
+              "title": "Current understanding of febrile seizures and their long-term outcomes."
+            },
+            {
+              "pmid": "20005077",
+              "similarity": 0.6572,
+              "title": "Febrile seizures and temporal lobe epileptogenesis."
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "claim": "IgA plasma cells that are specific for transglutaminase 2 accumulate in the duodenal mucosa on commencement of a gluten-free diet.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(IgA plasma cells OR \"IgA plasma cell\") AND (\"transglutaminase 2\" OR TG2) AND (duodenal mucosa) AND (\"gluten-free diet\" OR \"gluten free diet\")",
+              "pmid_count": 0
+            },
+            {
+              "query": "IgA plasma cells transglutaminase 2 duodenal mucosa gluten-free diet",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 45,
+          "claim": "Cataract and trachoma are the primary cause of blindness in Southern Sudan.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 2,
+          "rewritten_queries": [
+            {
+              "query": "(cataract OR trachoma) AND blindness AND \"Southern Sudan\"",
+              "pmid_count": 10
+            },
+            {
+              "query": "cataract trachoma blindness Sudan",
+              "pmid_count": 7
+            }
+          ],
+          "merged_pmid_count": 14,
+          "abstracts_after_length_filter": 13,
+          "above_sim_threshold": 13,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "6648599",
+              "similarity": 0.7914,
+              "title": "Prevalence and causes of vision loss in southern Sudan."
+            },
+            {
+              "pmid": "17177594",
+              "similarity": 0.6432,
+              "title": "Visual loss in postconflict southern Sudan."
+            },
+            {
+              "pmid": "17177596",
+              "similarity": 0.633,
+              "title": "Prevalence and causes of blindness and low vision in southern Sudan."
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "claim": "Cells lacking clpC have a defect in sporulation efficiency in Bacillus subtilis.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(clpC OR \"clpC gene\") AND (sporulation OR \"sporulation efficiency\") AND (\"Bacillus subtilis\")",
+              "pmid_count": 20
+            },
+            {
+              "query": "clpC Bacillus subtilis sporulation",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 20,
+          "abstracts_after_length_filter": 20,
+          "above_sim_threshold": 20,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "11914365",
+              "similarity": 0.6227,
+              "title": "A MecA paralog, YpbH, binds ClpC, affecting both competence and sporulation."
+            },
+            {
+              "pmid": "9720868",
+              "similarity": 0.622,
+              "title": "ClpC regulates the fate of a sporulation initiation sigma factor, sigmaH protein, in Bacillus subtilis at elevated temperatures."
+            },
+            {
+              "pmid": "10712692",
+              "similarity": 0.6037,
+              "title": "Characterization of ylbF, a new gene involved in competence development and sporulation in Bacillus subtilis."
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "claim": "Cold exposure increases BAT recruitment.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(cold OR \"cold exposure\" OR \"cold temperature\") AND (\"brown adipose tissue\" OR BAT) AND (recruitment OR activation)",
+              "pmid_count": 20
+            },
+            {
+              "query": "cold brown adipose tissue recruitment",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 28,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "29795459",
+              "similarity": 0.594,
+              "title": "Kinetics of human brown adipose tissue activation and deactivation."
+            },
+            {
+              "pmid": "27876809",
+              "similarity": 0.5615,
+              "title": "Cold-induced thermogenesis in humans."
+            },
+            {
+              "pmid": "27697214",
+              "similarity": 0.5344,
+              "title": "Activation and recruitment of brown adipose tissue by cold exposure and food ingredients in humans."
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "claim": "ITAM phosphorylation prevents the transfer of the T cell receptor (TCR) signal from the echo-domain to the cytoplasmic tail of the T cell receptor (TCR).",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(ITAM OR \"immunoreceptor tyrosine-based activation motif\") AND phosphorylation AND (\"T cell receptor\" OR TCR) AND signal AND (\"echo domain\" OR \"cytoplasmic tail\")",
+              "pmid_count": 10
+            },
+            {
+              "query": "ITAM phosphorylation TCR signal echo domain cytoplasmic tail",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 10,
+          "abstracts_after_length_filter": 10,
+          "above_sim_threshold": 10,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "9749527",
+              "similarity": 0.6499,
+              "title": "Induction of late activation events by Igbeta signaling subunit of B-cell receptor in Jurkat T-cell without tyrosine phosphorylation."
+            },
+            {
+              "pmid": "10849365",
+              "similarity": 0.619,
+              "title": "Recruitment of SHP-1 protein tyrosine phosphatase and signalling by a chimeric T-cell receptor-killer inhibitory receptor."
+            },
+            {
+              "pmid": "26363459",
+              "similarity": 0.6152,
+              "title": "Functional requirement of tyrosine residue 429 within CD5 cytoplasmic domain for regulation of T cell activation and survival."
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "claim": "DMRT1 is a sex-determining gene that is epigenetically regulated by the MHM region.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(DMRT1) AND (MHM) AND (epigenetic* OR methylation OR chromatin) AND (sex determination OR sex-determining)",
+              "pmid_count": 3
+            },
+            {
+              "query": "DMRT1 MHM epigenetic sex determination",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 3,
+          "abstracts_after_length_filter": 3,
+          "above_sim_threshold": 3,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "27562942",
+              "similarity": 0.6375,
+              "title": "A Window of MHM Demethylation Correlates with Key Events in Gonadal Differentiation in the Chicken."
+            },
+            {
+              "pmid": "22546690",
+              "similarity": 0.4586,
+              "title": "The long non-coding RNA, MHM, plays a role in chicken embryonic development, including gonadogenesis."
+            },
+            {
+              "pmid": "24615048",
+              "similarity": 0.4395,
+              "title": "Differential expression of the MHM region and of sex-determining-related genes during gonadal development in chicken embryos."
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "claim": "CCL19 is absent within dLNs.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(CCL19) AND (draining lymph node OR dLN OR dLNs)",
+              "pmid_count": 20
+            },
+            {
+              "query": "CCL19 draining lymph nodes",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 27,
+          "abstracts_after_length_filter": 27,
+          "above_sim_threshold": 2,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "42462020",
+              "similarity": 0.3309,
+              "title": "Dendritic cells control tertiary lymphoid structure development and maintenance in cancer."
+            },
+            {
+              "pmid": "35769489",
+              "similarity": 0.3019,
+              "title": "Distinct Fates of Chemokine and Surrogate Molecule Gradients: Consequences for CCR7-Guided Dendritic Cell Migration."
+            },
+            {
+              "pmid": "40309773",
+              "similarity": 0.2953,
+              "title": "CXCL12+ fibroblastic reticular cells in lymph nodes facilitate immune tolerance by regulating T cell-mediated alloimmunity."
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "claim": "Albendazole is used to treat lymphatic filariasis.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(Albendazole) AND (lymphatic filariasis)",
+              "pmid_count": 20
+            },
+            {
+              "query": "Albendazole lymphatic filariasis",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 29,
+          "abstracts_after_length_filter": 27,
+          "above_sim_threshold": 26,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "10461168",
+              "similarity": 0.788,
+              "title": "The role of albendazole in programmes to eliminate lymphatic filariasis."
+            },
+            {
+              "pmid": "21810306",
+              "similarity": 0.7021,
+              "title": "Lymphatic filariasis in children: clinical features, infection burdens and future prospects for elimination."
+            },
+            {
+              "pmid": "38317463",
+              "similarity": 0.6819,
+              "title": "A Landscape on Lymphatic Filariasis with its Effects and Recent Advanced Treatments."
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "claim": "CRP is not predictive of postoperative mortality following Coronary Artery Bypass Graft (CABG) surgery.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(C-reactive protein OR CRP) AND (coronary artery bypass graft OR CABG) AND (mortality OR postoperative mortality)",
+              "pmid_count": 20
+            },
+            {
+              "query": "CRP postoperative mortality CABG",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 25,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "42280364",
+              "similarity": 0.7011,
+              "title": "A Composite Indicator of Inflammation and Nutritional Status for Predicting Mortality After CABG: The CRP-to-Albumin Ratio."
+            },
+            {
+              "pmid": "17183715",
+              "similarity": 0.6831,
+              "title": "Hyperhomocysteinemia and mortality after coronary artery bypass grafting."
+            },
+            {
+              "pmid": "14667631",
+              "similarity": 0.6649,
+              "title": "Preoperative C-reactive protein and outcome after coronary artery bypass surgery."
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "claim": "Synaptic activity enhances local release of brain derived neurotrophic factor from postsynaptic dendrites.",
+          "label": "TRUE",
+          "raw_pmid_count": 3,
+          "rewritten_queries": [
+            {
+              "query": "(synaptic activity OR neuronal activity) AND (brain derived neurotrophic factor OR BDNF) AND (postsynaptic dendrites OR postsynaptic) AND release",
+              "pmid_count": 20
+            },
+            {
+              "query": "synaptic activity BDNF release postsynaptic dendrites",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 24,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "20880359",
+              "similarity": 0.7248,
+              "title": "Activity-dependent dendritic secretion of brain-derived neurotrophic factor modulates synaptic plasticity."
+            },
+            {
+              "pmid": "26216953",
+              "similarity": 0.7209,
+              "title": "Activity-dependent BDNF release via endocytic pathways is regulated by synaptotagmin-6 and complexin."
+            },
+            {
+              "pmid": "11689429",
+              "similarity": 0.7063,
+              "title": "Synaptic secretion of BDNF after high-frequency stimulation of glutamatergic synapses."
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "claim": "Combining phosphatidylinositide 3-kinase and MEK 1/2 inhibitors is effective at treating KRAS mutant tumors.",
+          "label": "TRUE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(phosphatidylinositide 3-kinase inhibitor OR PI3K inhibitor) AND (MEK1/2 inhibitor OR MEK inhibitor) AND KRAS mutant",
+              "pmid_count": 20
+            },
+            {
+              "query": "PI3K inhibitor MEK inhibitor KRAS mutant",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 28,
+          "abstracts_after_length_filter": 28,
+          "above_sim_threshold": 28,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "24576621",
+              "similarity": 0.692,
+              "title": "Combination PI3K/MEK inhibition promotes tumor apoptosis and regression in PIK3CA wild-type, KRAS mutant colorectal cancer."
+            },
+            {
+              "pmid": "30300582",
+              "similarity": 0.6815,
+              "title": "Pharmacological Induction of RAS-GTP Confers RAF Inhibitor Sensitivity in KRAS Mutant Tumors."
+            },
+            {
+              "pmid": "19401449",
+              "similarity": 0.6647,
+              "title": "PI3K pathway activation mediates resistance to MEK inhibitors in KRAS mutant cancers."
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "claim": "PDPN promotes efficient motility along stromal surfaces by activating the C-type lectin receptor to rearrange the actin cytoskeleton in dendritic cells.",
+          "label": "TRUE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(PDPN OR podoplanin) AND (C-type lectin receptor OR CLEC-2) AND (actin cytoskeleton rearrangement OR actin cytoskeleton) AND dendritic cells AND motility AND \"stromal surfaces\"",
+              "pmid_count": 1
+            },
+            {
+              "query": "PDPN C-type lectin receptor actin cytoskeleton dendritic cell motility stromal surface",
+              "pmid_count": 1
+            }
+          ],
+          "merged_pmid_count": 1,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 1,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "22884313",
+              "similarity": 0.7138,
+              "title": "Podoplanin-rich stromal networks induce dendritic cell motility via activation of the C-type lectin receptor CLEC-2."
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "claim": "Asymptomatic visual impairment screening in elderly populations does not lead to improved vision.",
+          "label": "TRUE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(\"asymptomatic visual impairment screening\" OR \"screening for visual impairment\") AND elderly AND (\"improved vision\" OR \"vision improvement\")",
+              "pmid_count": 20
+            },
+            {
+              "query": "asymptomatic visual impairment screening elderly improved vision",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 5,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "9522788",
+              "similarity": 0.6282,
+              "title": "Effectiveness of screening older people for impaired vision in community setting: systematic review of evidence from randomised controlled trials."
+            },
+            {
+              "pmid": "23855370",
+              "similarity": 0.527,
+              "title": "Why is tractable vision loss in older people being missed? Qualitative study."
+            },
+            {
+              "pmid": "16855956",
+              "similarity": 0.5162,
+              "title": "Community screening for visual impairment in the elderly."
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "claim": "Rapid phosphotransfer rates govern fidelity in two component systems",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"rapid phosphotransfer rates\" OR \"phosphotransfer rates\") AND fidelity AND \"two component systems\"",
+              "pmid_count": 0
+            },
+            {
+              "query": "rapid phosphotransfer fidelity two component systems",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 12,
+          "claim": "N348I mutations cause resistance to zidovudine (AZT).",
+          "label": "TRUE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(N348I) AND (zidovudine OR AZT) AND resistance",
+              "pmid_count": 20
+            },
+            {
+              "query": "N348I zidovudine resistance",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 21,
+          "abstracts_after_length_filter": 21,
+          "above_sim_threshold": 21,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "22743599",
+              "similarity": 0.7618,
+              "title": "N348I in HIV-1 reverse transcriptase counteracts the synergy between zidovudine and nevirapine."
+            },
+            {
+              "pmid": "20170373",
+              "similarity": 0.7409,
+              "title": "Epidemiological and biological evidence for a compensatory effect of connection domain mutation N348I on M184V in HIV-1 reverse transcriptase."
+            },
+            {
+              "pmid": "20010074",
+              "similarity": 0.7226,
+              "title": "N348I in HIV-1 reverse transcriptase decreases susceptibility to tenofovir and etravirine in combination with other resistance mutations."
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "claim": "Commelina yellow mottle virus' (ComYMV) genome consists of 7489 baise pairs.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Commelina yellow mottle virus OR ComYMV) AND genome AND \"7489 base pairs\"",
+              "pmid_count": 0
+            },
+            {
+              "query": "Commelina yellow mottle virus genome 7489 base pairs",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 59,
+          "claim": "Macropinocytosis contributes to a cell's supply of amino acids via the intracellular uptake of protein.",
+          "label": "TRUE",
+          "raw_pmid_count": 2,
+          "rewritten_queries": [
+            {
+              "query": "macropinocytosis AND amino acids AND protein uptake",
+              "pmid_count": 20
+            },
+            {
+              "query": "macropinocytosis amino acids protein uptake",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 25,
+          "abstracts_after_length_filter": 25,
+          "above_sim_threshold": 18,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "23774265",
+              "similarity": 0.6883,
+              "title": "Ras and macropinocytosis: trick and treat."
+            },
+            {
+              "pmid": "35107133",
+              "similarity": 0.6264,
+              "title": "Amino acids suppress macropinocytosis and promote release of CSF1 receptor in macrophages."
+            },
+            {
+              "pmid": "23665962",
+              "similarity": 0.6187,
+              "title": "Macropinocytosis of protein is an amino acid supply route in Ras-transformed cells."
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "claim": "Chronic aerobic exercise alters endothelial function, improving vasodilating mechanisms mediated by NO.",
+          "label": "TRUE",
+          "raw_pmid_count": 4,
+          "rewritten_queries": [
+            {
+              "query": "(\"chronic aerobic exercise\" OR \"aerobic exercise\") AND endothelial function AND vasodilating mechanisms AND NO",
+              "pmid_count": 0
+            },
+            {
+              "query": "chronic aerobic exercise endothelial function vasodilating NO",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 20,
+          "abstracts_after_length_filter": 20,
+          "above_sim_threshold": 19,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "19757859",
+              "similarity": 0.7579,
+              "title": "The effect of physical exercise on endothelial function."
+            },
+            {
+              "pmid": "28816705",
+              "similarity": 0.7489,
+              "title": "Microvascular Vasodilator Plasticity After Acute Exercise."
+            },
+            {
+              "pmid": "26509484",
+              "similarity": 0.6268,
+              "title": "The Vascular Endothelium in Chronic Kidney Disease: A Novel Target for Aerobic Exercise."
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "claim": "Transplanted human glial cells can differentiate within the host animal.",
+          "label": "TRUE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(human glial cells OR transplanted glial cells) AND differentiate AND animal host",
+              "pmid_count": 20
+            },
+            {
+              "query": "human glial cells differentiate animal host",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 29,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 14,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "30820907",
+              "similarity": 0.5222,
+              "title": "Human Glial Chimeric Mice to Define the Role of Glial Pathology in Human Disease."
+            },
+            {
+              "pmid": "23472873",
+              "similarity": 0.5125,
+              "title": "Forebrain engraftment by human glial progenitor cells enhances synaptic plasticity and learning in adult mice."
+            },
+            {
+              "pmid": "32433967",
+              "similarity": 0.4945,
+              "title": "Human Glial Progenitor Cells Effectively Remyelinate the Demyelinated Adult Brain."
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "claim": "Auditory entrainment is strengthened when people see congruent visual and auditory information.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(auditory entrainment) AND (congruent audiovisual OR congruent visual and auditory) AND (strengthened OR improved)",
+              "pmid_count": 2
+            },
+            {
+              "query": "auditory entrainment congruent audiovisual strengthened",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 2,
+          "abstracts_after_length_filter": 2,
+          "above_sim_threshold": 2,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "25890390",
+              "similarity": 0.5762,
+              "title": "Prediction and constraint in audiovisual speech perception."
+            },
+            {
+              "pmid": "30776785",
+              "similarity": 0.4555,
+              "title": "EEG can predict speech intelligibility."
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "claim": "Enhanced early production of inflammatory chemokines improves viral control in the lung.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"inflammatory chemokines\" OR chemokines) AND \"early production\" AND \"viral control\" AND lung",
+              "pmid_count": 0
+            },
+            {
+              "query": "inflammatory chemokines early production viral control lung",
+              "pmid_count": 17
+            }
+          ],
+          "merged_pmid_count": 17,
+          "abstracts_after_length_filter": 17,
+          "above_sim_threshold": 16,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "11134301",
+              "similarity": 0.5028,
+              "title": "Inducible expression of inflammatory chemokines in respiratory syncytial virus-infected mice: role of MIP-1alpha in lung pathology."
+            },
+            {
+              "pmid": "12778486",
+              "similarity": 0.4934,
+              "title": "Respiratory syncytial virus-induced CCL5/RANTES contributes to exacerbation of allergic airway inflammation."
+            },
+            {
+              "pmid": "20436484",
+              "similarity": 0.461,
+              "title": "Memory CD4+ T cells induce innate responses independently of pathogen."
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "claim": "Articles published in open access format are more likely to be cited than traditional journals.",
+          "label": "TRUE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(\"open access\" OR OA) AND (citation OR cited) AND (\"traditional journal\" OR \"traditional journals\")",
+              "pmid_count": 3
+            },
+            {
+              "query": "open access citation traditional journal",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 20,
+          "abstracts_after_length_filter": 20,
+          "above_sim_threshold": 14,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "41108186",
+              "similarity": 0.7259,
+              "title": "Comparing companion open access journals to their traditional journal counterparts."
+            },
+            {
+              "pmid": "38436005",
+              "similarity": 0.6364,
+              "title": "Does it pay to pay? A comparison of the benefits of open-access publishing across various sub-fields in biology."
+            },
+            {
+              "pmid": "34935615",
+              "similarity": 0.6232,
+              "title": "Open access journals are as likely to be referenced by the Orthopaedic literature, despite having a lower impact factor than subscription-based journals."
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "claim": "ALDH1 expression is associated with poorer prognosis in breast cancer.",
+          "label": "TRUE",
+          "raw_pmid_count": 9,
+          "rewritten_queries": [
+            {
+              "query": "(ALDH1 OR ALDH1 expression) AND breast cancer AND \"poor prognosis\"",
+              "pmid_count": 20
+            },
+            {
+              "query": "ALDH1 breast cancer prognosis",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 24,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "32695508",
+              "similarity": 0.6675,
+              "title": "ALDH1 Cancer Stem Cell Marker as a Prognostic Factor in Triple-Negative Breast Cancer."
+            },
+            {
+              "pmid": "26462023",
+              "similarity": 0.6609,
+              "title": "ALDH1A1 mRNA expression in association with prognosis of triple-negative breast cancer."
+            },
+            {
+              "pmid": "41102839",
+              "similarity": 0.6402,
+              "title": "Clinical significance and expression of ALDH1 in triple-negative breast cancer."
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "claim": "Participating in six months of physical activity improves cognitive functioning.",
+          "label": "TRUE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(physical activity OR exercise) AND (cognitive functioning OR cognitive function) AND \"six months\"",
+              "pmid_count": 20
+            },
+            {
+              "query": "physical activity cognitive functioning",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 23,
+          "above_sim_threshold": 19,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "31095081",
+              "similarity": 0.5873,
+              "title": "Physical Activity, Cognition, and Brain Outcomes: A Review of the 2018 Physical Activity Guidelines."
+            },
+            {
+              "pmid": "32104516",
+              "similarity": 0.5541,
+              "title": "Potential Benefits of Physical Activity in MCI and Dementia."
+            },
+            {
+              "pmid": "23623982",
+              "similarity": 0.5519,
+              "title": "Beneficial effects of physical exercise on neuroplasticity and cognition."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "benchmark_pubhealth.json",
+      "limit_per_label": 15,
+      "seed": 42,
+      "sim_threshold": 0.3,
+      "sample_size": 56,
+      "summary_by_label": {
+        "FALSE": {
+          "n": 14,
+          "zero_raw_pmids": 13,
+          "zero_raw_pct": 92.86,
+          "zero_rewritten_pmids": 7,
+          "zero_rewritten_pct": 50.0,
+          "zero_after_sim_filter": 8,
+          "zero_after_sim_pct": 57.14
+        },
+        "INSUFFICIENT EVIDENCE": {
+          "n": 14,
+          "zero_raw_pmids": 14,
+          "zero_raw_pct": 100.0,
+          "zero_rewritten_pmids": 5,
+          "zero_rewritten_pct": 35.71,
+          "zero_after_sim_filter": 9,
+          "zero_after_sim_pct": 64.29
+        },
+        "MISLEADING": {
+          "n": 14,
+          "zero_raw_pmids": 14,
+          "zero_raw_pct": 100.0,
+          "zero_rewritten_pmids": 4,
+          "zero_rewritten_pct": 28.57,
+          "zero_after_sim_filter": 5,
+          "zero_after_sim_pct": 35.71
+        },
+        "TRUE": {
+          "n": 14,
+          "zero_raw_pmids": 11,
+          "zero_raw_pct": 78.57,
+          "zero_rewritten_pmids": 4,
+          "zero_rewritten_pct": 28.57,
+          "zero_after_sim_filter": 5,
+          "zero_after_sim_pct": 35.71
+        }
+      },
+      "claims": [
+        {
+          "id": 6,
+          "claim": "Quotes Sen. Lindsey Graham as saying President Trump \u201cprobably knows more about medicine and specifically viruses than any of the so-called scientists at the NIH and CDC.\u201d",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(medicine AND viruses AND (NIH OR CDC))",
+              "pmid_count": 20
+            },
+            {
+              "query": "medicine viruses NIH CDC",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 3,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "29615508",
+              "similarity": 0.3301,
+              "title": "NAction! How Can Neuraminidase-Based Immunity Contribute to Better Influenza Virus Vaccines?"
+            },
+            {
+              "pmid": "32711118",
+              "similarity": 0.3076,
+              "title": "Managing Food Allergy in Schools During the COVID-19 Pandemic."
+            },
+            {
+              "pmid": "41700325",
+              "similarity": 0.3035,
+              "title": "The Contribution and Importance of Animal Research to HIV Prevention in the United States."
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "claim": "New study: The flu vaccine is 'significantly associated' with an increased risk of coronavirus",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "flu vaccine AND coronavirus AND increased risk",
+              "pmid_count": 20
+            },
+            {
+              "query": "flu vaccine coronavirus risk",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 13,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "42295793",
+              "similarity": 0.4274,
+              "title": "2024-2025 COVID-19 Vaccine and Major Adverse Cardiovascular Events Among US Veterans."
+            },
+            {
+              "pmid": "39428981",
+              "similarity": 0.4146,
+              "title": "Incidence and Risk of Coronavirus Disease 2019 Hospitalization Among Unvaccinated Children."
+            },
+            {
+              "pmid": "36114790",
+              "similarity": 0.3972,
+              "title": "Influenza vaccine and subsequent development of zoster."
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "claim": "Maj. Nidal Hasan, the man accused of the Fort Hood shootings, \"was an ADVISOR to the Obama Administration.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Maj. Nidal Hasan, the man accused of the Fort Hood shootings, \"was an ADVISOR to the Obama Administration.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 18,
+          "claim": "House Bill 330 \"grants immunity from liability to motorists who strike protesters.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(motorists) AND (protesters) AND (immunity OR liability)",
+              "pmid_count": 0
+            },
+            {
+              "query": "motorists protesters immunity liability",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 19,
+          "claim": "New Portable Scanner for Breast Cancer",
+          "label": "FALSE",
+          "raw_pmid_count": 7,
+          "rewritten_queries": [
+            {
+              "query": "portable scanner AND breast cancer",
+              "pmid_count": 18
+            },
+            {
+              "query": "portable scanner breast cancer",
+              "pmid_count": 18
+            }
+          ],
+          "merged_pmid_count": 18,
+          "abstracts_after_length_filter": 18,
+          "above_sim_threshold": 11,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "20229864",
+              "similarity": 0.5052,
+              "title": "An intraoperative 3D ultrasound system for tumor margin determination in breast cancer surgery."
+            },
+            {
+              "pmid": "39483543",
+              "similarity": 0.4945,
+              "title": "The Clinical Utility of a Hand-Held Piezoelectric Scanner in the Detection of Early Tumor and Changes in Breast Texture."
+            },
+            {
+              "pmid": "26229503",
+              "similarity": 0.4871,
+              "title": "Optical imaging for breast cancer prescreening."
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "claim": "The Massachusetts health care plan is \"wildly unpopular\" among state residents.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"Massachusetts health care plan\" OR \"Massachusetts health plan\") AND (unpopular OR \"public opinion\") AND residents",
+              "pmid_count": 0
+            },
+            {
+              "query": "Massachusetts health care plan unpopular residents",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 27,
+          "claim": "Researchers produce first widely protective vaccine against chlamydia",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(vaccine OR immunization) AND chlamydia AND protective",
+              "pmid_count": 20
+            },
+            {
+              "query": "vaccine chlamydia protective",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 24,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "12473289",
+              "similarity": 0.6634,
+              "title": "Is a Chlamydia vaccine a reality?"
+            },
+            {
+              "pmid": "19803759",
+              "similarity": 0.6125,
+              "title": "Chlamydia vaccine candidates and tools for chlamydial antigen discovery."
+            },
+            {
+              "pmid": "36004386",
+              "similarity": 0.6124,
+              "title": "<i>Chlamydia trachomatis</i> vaccine development - a view on the current challenges and how to move forward."
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "claim": "Tommy Robinson was jailed in order to silence his reporting on a sex abuse trial in England, and to \"protect Muslim pedophiles.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"Tommy Robinson\" AND jailed AND (\"sex abuse trial\" OR \"sex abuse\") AND England AND \"protect Muslim pedophiles\")",
+              "pmid_count": 0
+            },
+            {
+              "query": "Tommy Robinson jailed sex abuse trial England protect Muslim pedophiles",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 37,
+          "claim": "Muslim nurses now have the \"option of participating in medical operations without washing their hands.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Muslim nurses) AND (medical operations) AND (hand washing OR hand hygiene)",
+              "pmid_count": 0
+            },
+            {
+              "query": "Muslim nurses medical operations hand washing",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 42,
+          "claim": "A Time magazine cover from 1977 with the title \u201cThe Big Freeze\u201d is an example of media fearmongering over  \u201cglobal cooling\u201d in the 1970s.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "\"global cooling\"",
+              "pmid_count": 20
+            },
+            {
+              "query": "global cooling",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 29,
+          "above_sim_threshold": 4,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "17841800",
+              "similarity": 0.4523,
+              "title": "Global cooling?"
+            },
+            {
+              "pmid": "36792734",
+              "similarity": 0.3551,
+              "title": "Revisiting the Holocene global temperature conundrum."
+            },
+            {
+              "pmid": "37719455",
+              "similarity": 0.3314,
+              "title": "Population-weighted degree-days: The global shift between heating and cooling."
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "claim": "A video shows a bolt of lightning striking a river, sparking a large explosion.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "A video shows a bolt of lightning striking a river, sparking a large explosion.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 47,
+          "claim": "Muslim girls buried alive by their father are fed and comforted by Jesus until rescuers come for them.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Muslim girls buried alive by their father are fed and comforted by Jesus until rescuers come for them.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 48,
+          "claim": "Ted Cruz Says both Donald Trump and Hillary Clinton say Planned Parenthood is \"terrific\u00a0and that it should keep taxpayer funding.",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"Planned Parenthood\" AND \"taxpayer funding\")",
+              "pmid_count": 0
+            },
+            {
+              "query": "Planned Parenthood taxpayer funding",
+              "pmid_count": 2
+            }
+          ],
+          "merged_pmid_count": 2,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "19720334",
+              "similarity": 0.1641,
+              "title": "The costs and benefits of nurse-midwifery education: model and application."
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "claim": "\u201cDoes the #DemConvention know @NYGovCuomo forced nursing homes across NY to take in COVID positive patients and planted the seeds of infection that killed thousands of grandmothers and grandfathers?\u201d",
+          "label": "FALSE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"nursing homes\" OR \"long-term care facilities\") AND (\"COVID-19\" OR \"SARS-CoV-2\") AND (\"forced admission\" OR \"inpatient\" OR \"hospitalization\") AND (\"mortality\" OR \"death\") AND (\"elderly\" OR \"older adults\")",
+              "pmid_count": 20
+            },
+            {
+              "query": "nursing homes COVID-19 forced admission mortality elderly",
+              "pmid_count": 1
+            }
+          ],
+          "merged_pmid_count": 21,
+          "abstracts_after_length_filter": 21,
+          "above_sim_threshold": 6,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "34130113",
+              "similarity": 0.4912,
+              "title": "Early multidrug treatment of SARS-CoV-2 infection (COVID-19) and reduced mortality among nursing home (or outpatient/ambulatory) residents."
+            },
+            {
+              "pmid": "32525825",
+              "similarity": 0.3824,
+              "title": "COVID-19, frailty and long-term care: Implications for policy and practice."
+            },
+            {
+              "pmid": "33192483",
+              "similarity": 0.3807,
+              "title": "Cognitive and Neuropsychiatric Manifestations of COVID-19 and Effects on Elderly Individuals With Dementia."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "claim": "After passing a bill to make consuming raw milk legal in the state, several members of the West Virginia legislature fell ill due to drinking raw milk to celebrate the bill becoming law.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(raw milk) AND (illness)",
+              "pmid_count": 20
+            },
+            {
+              "query": "raw milk illness",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 27,
+          "abstracts_after_length_filter": 25,
+          "above_sim_threshold": 12,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "19737059",
+              "similarity": 0.6071,
+              "title": "Food safety hazards associated with consumption of raw milk."
+            },
+            {
+              "pmid": "42693524",
+              "similarity": 0.5869,
+              "title": "Raw milk and the rejection of food safety."
+            },
+            {
+              "pmid": "39301143",
+              "similarity": 0.5628,
+              "title": "Beliefs about raw milk production and consumption and their relationship with health in Miraflores, Boyac\u00e1, Colombia."
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "claim": "According to an unnamed critical care physician working in Italy, emergency rooms in the country were running at 200 percent capacity because of a novel coronavirus.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(emergency rooms OR ER) AND (novel coronavirus OR SARS-CoV-2) AND Italy AND (overcapacity OR overcrowding)",
+              "pmid_count": 8
+            },
+            {
+              "query": "emergency rooms Italy SARS-CoV-2 overcapacity",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 8,
+          "abstracts_after_length_filter": 8,
+          "above_sim_threshold": 8,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "33763671",
+              "similarity": 0.6247,
+              "title": "How social intimidation interferred with the increasing number of improper accesses at the E.R.: a first-month COVID19 outbreak evaluation."
+            },
+            {
+              "pmid": "33019514",
+              "similarity": 0.5573,
+              "title": "Non-COVID Diseases during the Pandemic: Where Have All Other Emergencies Gone?"
+            },
+            {
+              "pmid": "36141237",
+              "similarity": 0.5477,
+              "title": "Overcrowding in Emergency Department: Causes, Consequences, and Solutions-A Narrative Review."
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "claim": "An immigrant put peanut butter in a little girl's sandwich causing her to have an allergic reaction.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(peanut butter) AND (allergic reaction) AND (child OR girl)",
+              "pmid_count": 20
+            },
+            {
+              "query": "peanut butter allergic reaction child",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 23,
+          "abstracts_after_length_filter": 22,
+          "above_sim_threshold": 13,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "39022399",
+              "similarity": 0.653,
+              "title": "The impact of food matrices on egg allergenicity."
+            },
+            {
+              "pmid": "21820205",
+              "similarity": 0.4143,
+              "title": "Peanut allergy: an increasingly common life-threatening disorder."
+            },
+            {
+              "pmid": "22574889",
+              "similarity": 0.4046,
+              "title": "\"Dude! You mean you've never eaten a peanut butter and jelly sandwich?!?\" Nut allergy as stigma in comic books."
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "claim": "Donald Trump divorced Ivana Trump because her breast implants were imperfect, and he leaked that information to New York tabloids while they were married.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "breast implants AND imperfect",
+              "pmid_count": 11
+            },
+            {
+              "query": "breast implants imperfect",
+              "pmid_count": 11
+            }
+          ],
+          "merged_pmid_count": 11,
+          "abstracts_after_length_filter": 11,
+          "above_sim_threshold": 3,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "16169140",
+              "similarity": 0.4803,
+              "title": "[Retrospective study of medicojuridical complications through the expertise. Elements to take into consideration by plastic surgeons]."
+            },
+            {
+              "pmid": "6385039",
+              "similarity": 0.3708,
+              "title": "The safety and efficacy of breast implants for augmentation mammaplasty."
+            },
+            {
+              "pmid": "16198042",
+              "similarity": 0.3508,
+              "title": "[The non-perfect results of breast implants]."
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "claim": "A woman encountered kidnapping scouts at a Houston Target.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "A woman encountered kidnapping scouts at a Houston Target.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 29,
+          "claim": "Talk radio host Rush Limbaugh was disqualified from the Vietnam-era draft due to a pilonidal cyst.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(pilonidal cyst) AND (Vietnam draft OR Vietnam-era draft) AND disqualified",
+              "pmid_count": 0
+            },
+            {
+              "query": "pilonidal cyst Vietnam draft disqualified",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 30,
+          "claim": "Neomycin sulphate, an antibiotic, is in vaccines and can lead to epilepsy, brain damage and allergic reactions.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(neomycin OR \"neomycin sulphate\") AND (vaccine OR vaccines) AND (epilepsy OR \"brain damage\" OR \"allergic reaction\")",
+              "pmid_count": 1
+            },
+            {
+              "query": "neomycin vaccine epilepsy brain damage allergic reaction",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 1,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "34788199",
+              "similarity": 0.269,
+              "title": "Measles vaccination of special risk groups."
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "claim": "A daily regimen of ingesting gin-soaked raisins will help relieve arthritis symptoms.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(\"gin-soaked raisins\" OR gin AND raisins) AND arthritis AND relieve",
+              "pmid_count": 2
+            },
+            {
+              "query": "gin-soaked raisins arthritis relieve",
+              "pmid_count": 2
+            }
+          ],
+          "merged_pmid_count": 2,
+          "abstracts_after_length_filter": 2,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "32403241",
+              "similarity": 0.1966,
+              "title": "A Herbal Mixture from Propolis, Pomegranate, and Grape Pomace Endowed with Anti-Inflammatory Activity in an In Vivo Rheumatoid Arthritis Model."
+            },
+            {
+              "pmid": "40081428",
+              "similarity": 0.1889,
+              "title": "Discovery of a lignan alkaloid, vitedoamine A, as an IKK\u03b2 inhibitor for suppressing NF-\u03baB mediated inflammatory responses and osteoclastogenesis in rheumatoid arthritis."
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "claim": "Photographs show a new Chinese aircraft carrier.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "photographs AND new Chinese aircraft carrier",
+              "pmid_count": 0
+            },
+            {
+              "query": "photographs new Chinese aircraft carrier",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 38,
+          "claim": "Policies that legalize recreational marijuana exacerbate America\u2019s opioid addiction epidemic.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(marijuana OR cannabis) AND (opioid OR \"opioid use disorder\" OR \"opioid epidemic\") AND (legalize OR legalization OR policy) AND (exacerb* OR increase OR worsen)",
+              "pmid_count": 20
+            },
+            {
+              "query": "recreational marijuana opioid addiction policy",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 28,
+          "above_sim_threshold": 24,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "39884021",
+              "similarity": 0.6889,
+              "title": "Recreational marijuana legalization's impact and opioid death rates: A synthetic control approach."
+            },
+            {
+              "pmid": "36808015",
+              "similarity": 0.6823,
+              "title": "Marijuana legalization and opioid deaths."
+            },
+            {
+              "pmid": "42061001",
+              "similarity": 0.6454,
+              "title": "Association between state cannabis laws and opioid outcomes: A systematic review."
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "claim": "Polysorbate 80 and 20 are in vaccines and cause cancer in animals and are linked to autoimmune issues and infertility.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Polysorbate 80 OR Polysorbate 20) AND vaccines AND (cancer OR autoimmune OR infertility) AND animals",
+              "pmid_count": 20
+            },
+            {
+              "query": "Polysorbate 80 Polysorbate 20 vaccines cancer autoimmune infertility animals",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 20,
+          "abstracts_after_length_filter": 20,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "27486196",
+              "similarity": 0.2382,
+              "title": "Obesity Outweighs Protection Conferred by Adjuvanted Influenza Vaccination."
+            },
+            {
+              "pmid": "32515732",
+              "similarity": 0.2221,
+              "title": "Squalene emulsion-based vaccine adjuvants stimulate CD8 T cell, but not antibody responses, through a RIPK3-dependent pathway."
+            },
+            {
+              "pmid": "28872688",
+              "similarity": 0.2008,
+              "title": "Liposomal \u03b1-galactosylceramide is taken up by gut-associated lymphoid tissue and stimulates local and systemic immune responses."
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "claim": "Nathan Phillips falsely claimed to be a U.S. military veteran who served in the Vietnam War.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Nathan Phillips falsely claimed to be a U.S. military veteran who served in the Vietnam War.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 49,
+          "claim": "Deborah Harry was nearly abducted by serial killer Ted Bundy in New York and narrowly escaped with her life.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Deborah Harry was nearly abducted by serial killer Ted Bundy in New York and narrowly escaped with her life.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 52,
+          "claim": "A Tennessee boy died in the arms of a local man portraying Santa Claus during a hospital visit.",
+          "label": "INSUFFICIENT EVIDENCE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Tennessee AND boy AND death AND \"hospital visit\"",
+              "pmid_count": 0
+            },
+            {
+              "query": "Tennessee boy death hospital visit",
+              "pmid_count": 8
+            }
+          ],
+          "merged_pmid_count": 8,
+          "abstracts_after_length_filter": 6,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "36841698",
+              "similarity": 0.0446,
+              "title": "Missed blunt cerebrovascular injuries using current screening criteria - The time for liberalized screening is now."
+            },
+            {
+              "pmid": "21054288",
+              "similarity": 0.0232,
+              "title": "Hospitalization and change in body composition and strength in a population-based cohort of older persons."
+            },
+            {
+              "pmid": "33206126",
+              "similarity": -0.0154,
+              "title": "Effect of a Self-care Intervention on 90-Day Outcomes in Patients With Acute Heart Failure Discharged From the Emergency Department: A Randomized Clinical Trial."
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "claim": "A trojan worm known as Koobface is \"spreading like wildfire\" via Facebook.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Koobface OR trojan worm) AND Facebook",
+              "pmid_count": 0
+            },
+            {
+              "query": "Koobface trojan worm Facebook",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 2,
+          "claim": "A viral warning claims that a drug called burundanga on a business card poisoned a woman and advises people to beware of what has become known as \u201cthe zombie drug.\u201d",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(burundanga) AND (poisoning OR toxicity)",
+              "pmid_count": 3
+            },
+            {
+              "query": "burundanga poisoning",
+              "pmid_count": 3
+            }
+          ],
+          "merged_pmid_count": 3,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "2043366",
+              "similarity": 0.2923,
+              "title": "Scopolamine intoxication as a model of transient global amnesia."
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "claim": "A Twitter user responded to Stephen King's assertion the COVID-19 pandemic was \"not like The Stand,\" sincerely asking King if he \"even read\" a book he actually wrote.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(COVID-19 OR SARS-CoV-2) AND pandemic",
+              "pmid_count": 20
+            },
+            {
+              "query": "COVID-19 pandemic",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 26,
+          "above_sim_threshold": 8,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "32413300",
+              "similarity": 0.4268,
+              "title": "SnapShot: COVID-19."
+            },
+            {
+              "pmid": "39102194",
+              "similarity": 0.4104,
+              "title": "The Politicization of the COVID-19 Pandemic."
+            },
+            {
+              "pmid": "33666147",
+              "similarity": 0.3541,
+              "title": "Lessons learned 1 year after SARS-CoV-2 emergence leading to COVID-19 pandemic."
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "claim": "Under a new law regulating abortions, \"Even if you're raped, if you don't report it in the first 30 days, the Republicans will force you to have an ultrasound.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(rape OR abortion) AND ultrasound",
+              "pmid_count": 20
+            },
+            {
+              "query": "rape abortion ultrasound",
+              "pmid_count": 10
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 23,
+          "above_sim_threshold": 10,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "27263247",
+              "similarity": 0.6603,
+              "title": "THE PREGNANCY PENALTY."
+            },
+            {
+              "pmid": "8272309",
+              "similarity": 0.4261,
+              "title": "An updated protocol for abortion surveillance with ultrasound and immediate pathology."
+            },
+            {
+              "pmid": "15716756",
+              "similarity": 0.404,
+              "title": "Pelvic ultrasound in the postabortion and postpartum patient."
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "claim": "Teen eating habits may help cut breast cancer risk",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(teen OR adolescent) AND (eating habits OR diet) AND breast cancer risk",
+              "pmid_count": 20
+            },
+            {
+              "query": "teen diet breast cancer risk",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 27,
+          "above_sim_threshold": 17,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "24820413",
+              "similarity": 0.5745,
+              "title": "Breast cancer risk accumulation starts early: prevention must also."
+            },
+            {
+              "pmid": "23298994",
+              "similarity": 0.554,
+              "title": "Association between diet during preadolescence and adolescence and risk for breast cancer during adulthood."
+            },
+            {
+              "pmid": "362882",
+              "similarity": 0.5464,
+              "title": "Diet and breast cancer: a review."
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "claim": "Dry needling offers alternative to cortisone injection for hip pain",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(dry needling) AND (cortisone injection) AND hip pain",
+              "pmid_count": 2
+            },
+            {
+              "query": "dry needling cortisone injection hip pain",
+              "pmid_count": 2
+            }
+          ],
+          "merged_pmid_count": 2,
+          "abstracts_after_length_filter": 2,
+          "above_sim_threshold": 2,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "28257614",
+              "similarity": 0.6068,
+              "title": "Dry Needling Versus Cortisone Injection in the Treatment of Greater Trochanteric Pain Syndrome: A Noninferiority Randomized Clinical Trial."
+            },
+            {
+              "pmid": "28363270",
+              "similarity": 0.5449,
+              "title": "Hip Pain: Dry Needling Versus Cortisone Injections."
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "claim": "The UK is performing 240,000 Covid-19 tests a day.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(COVID-19 OR SARS-CoV-2) AND (testing OR test) AND (United Kingdom OR UK)",
+              "pmid_count": 20
+            },
+            {
+              "query": "COVID-19 testing UK",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 19,
+          "above_sim_threshold": 8,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "32414716",
+              "similarity": 0.5172,
+              "title": "Drive-through testing in COVID-19: experience from NHS Lothian."
+            },
+            {
+              "pmid": "39142667",
+              "similarity": 0.508,
+              "title": "SARS-CoV-2 Dynamics in the Premier League Testing Program, United Kingdom."
+            },
+            {
+              "pmid": "40254311",
+              "similarity": 0.3988,
+              "title": "Influence of context on engagement with COVID-19 testing: a scoping review of barriers and facilitators to testing for healthcare workers, care homes and schools in the UK."
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "claim": "Some cardiologists estimate \"70 percent of all males over 50 have some form of heart disease.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "male AND age 50 AND heart disease AND prevalence",
+              "pmid_count": 20
+            },
+            {
+              "query": "male age 50 heart disease prevalence",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 26,
+          "abstracts_after_length_filter": 26,
+          "above_sim_threshold": 8,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "21446194",
+              "similarity": 0.4778,
+              "title": "[Coronary heart disease in Russia: prevalence and treatment (according to clinical-epidemiological data)]."
+            },
+            {
+              "pmid": "29022571",
+              "similarity": 0.4775,
+              "title": "Epidemiology of cardiovascular disease in young individuals."
+            },
+            {
+              "pmid": "28552430",
+              "similarity": 0.3903,
+              "title": "Pulmonary Hypertension with Left Heart Disease: Prevalence, Temporal Shifts in Etiologies and\u00a0Outcome."
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "claim": "Shire Announces Positive Results of SHP465 Safety and Efficacy Study in Children and Adolescents with ADHD",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(SHP465) AND (ADHD) AND (children OR adolescents) AND (safety OR efficacy)",
+              "pmid_count": 7
+            },
+            {
+              "query": "SHP465 ADHD children adolescents safety efficacy",
+              "pmid_count": 3
+            }
+          ],
+          "merged_pmid_count": 7,
+          "abstracts_after_length_filter": 7,
+          "above_sim_threshold": 7,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "33185468",
+              "similarity": 0.6568,
+              "title": "A Phase 3, Randomized Double-Blind Study of the Efficacy and Safety of Low-Dose SHP465 Mixed Amphetamine Salts Extended-Release in Children with Attention-Deficit/Hyperactivity Disorder."
+            },
+            {
+              "pmid": "28816509",
+              "similarity": 0.626,
+              "title": "SHP465 Mixed Amphetamine Salts in the Treatment of Attention-Deficit/Hyperactivity Disorder in Children and Adolescents: Results of a Randomized, Double-Blind Placebo-Controlled Study."
+            },
+            {
+              "pmid": "29087231",
+              "similarity": 0.616,
+              "title": "Effects of SHP465 mixed amphetamine salts in adults with ADHD in a simulated adult workplace environment."
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "claim": "U.S. President Donald Trump cut funding for the Centers for Disease Control and Prevention (CDC).",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Donald Trump OR Trump) AND (cut funding OR funding cut) AND CDC",
+              "pmid_count": 0
+            },
+            {
+              "query": "Donald Trump cut funding CDC",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 35,
+          "claim": "Worried About Dementia? You Might Want to Check Your Blood Pressure",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(dementia) AND (\"blood pressure measurement\")",
+              "pmid_count": 20
+            },
+            {
+              "query": "dementia blood pressure",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 28,
+          "above_sim_threshold": 13,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "34537278",
+              "similarity": 0.4581,
+              "title": "Blood pressure, frailty and dementia."
+            },
+            {
+              "pmid": "24919578",
+              "similarity": 0.3889,
+              "title": "Tolerability of ambulatory blood pressure monitoring (ABPM) in cognitively impaired elderly."
+            },
+            {
+              "pmid": "37458039",
+              "similarity": 0.3847,
+              "title": "The Association Between 24-Hour Blood Pressure Profiles and Dementia."
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "claim": "Treating at the Earliest Sign of MS May Offer Long-Term Benefit",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(treating OR treatment) AND (\"earliest sign\" OR \"early sign\") AND (\"multiple sclerosis\" OR MS) AND (\"long-term benefit\" OR \"long term benefit\")",
+              "pmid_count": 0
+            },
+            {
+              "query": "treating earliest sign multiple sclerosis long-term benefit",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 54,
+          "claim": "A clause in the document annexing Texas to the United States allowed for Texas to be divided into five different states.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "A clause in the document annexing Texas to the United States allowed for Texas to be divided into five different states.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 56,
+          "claim": "University of Findlay research students discovered a chemical compound that kills glioblastoma cells.",
+          "label": "MISLEADING",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(glioblastoma OR \"glioblastoma cells\") AND (chemical compound OR compound) AND (kill OR kills OR killing OR cytotoxic OR \"cell death\")",
+              "pmid_count": 20
+            },
+            {
+              "query": "glioblastoma chemical compound killing",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 10,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "42084925",
+              "similarity": 0.4175,
+              "title": "Development and characterization of triazole-based WDR5 inhibitors for the treatment of glioblastoma."
+            },
+            {
+              "pmid": "39462997",
+              "similarity": 0.4141,
+              "title": "Malformin C preferentially kills glioblastoma stem-like cells via concerted induction of proteotoxic stress and autophagic flux blockade."
+            },
+            {
+              "pmid": "39622049",
+              "similarity": 0.4029,
+              "title": "A Dual-Target and Dual-Mechanism Design Strategy by Combining Inhibition and Degradation Together."
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "claim": "Judge considers Hammond Ranches grazing permit.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Judge considers Hammond Ranches grazing permit.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 12,
+          "claim": "UN: Nearly a half-billion in Asia-Pacific still going hungry.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(hunger OR food insecurity OR undernutrition) AND \"Asia-Pacific\"",
+              "pmid_count": 20
+            },
+            {
+              "query": "Asia-Pacific hunger",
+              "pmid_count": 17
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 12,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "19965340",
+              "similarity": 0.6023,
+              "title": "Food crisis in the Asia-Pacific region."
+            },
+            {
+              "pmid": "31550453",
+              "similarity": 0.5587,
+              "title": "The rise or fall of neglected tropical diseases in East Asia Pacific."
+            },
+            {
+              "pmid": "19965356",
+              "similarity": 0.4696,
+              "title": "Equity, food security and health equity in the Asia Pacific region."
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "claim": "Gene therapy raises hope for a future AIDS cure",
+          "label": "TRUE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "gene therapy AND AIDS AND cure",
+              "pmid_count": 20
+            },
+            {
+              "query": "gene therapy AIDS cure",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 23,
+          "abstracts_after_length_filter": 22,
+          "above_sim_threshold": 20,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "25986619",
+              "similarity": 0.6599,
+              "title": "The Challenge of a \"Functional Cure\" for AIDS by Gene Modified HSCT Therapy."
+            },
+            {
+              "pmid": "33349126",
+              "similarity": 0.6423,
+              "title": "HIV Gene Therapy: An Update."
+            },
+            {
+              "pmid": "34848888",
+              "similarity": 0.6145,
+              "title": "Research priorities for an HIV cure: International AIDS Society Global Scientific Strategy 2021."
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "claim": "California rejects unique intersex surgery ban for some kids.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(intersex surgery) AND (intersex) AND (ban)",
+              "pmid_count": 5
+            },
+            {
+              "query": "intersex surgery ban",
+              "pmid_count": 5
+            }
+          ],
+          "merged_pmid_count": 5,
+          "abstracts_after_length_filter": 5,
+          "above_sim_threshold": 5,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "38470400",
+              "similarity": 0.4638,
+              "title": "Arguments for a ban on pediatric intersex surgery: A dis/analogy with Jehovah witness blood transfusion."
+            },
+            {
+              "pmid": "39801277",
+              "similarity": 0.416,
+              "title": "Arguments against a \"general and permanent\" ban on pediatric intersex surgery: A response to Clune-Taylor."
+            },
+            {
+              "pmid": "30510925",
+              "similarity": 0.377,
+              "title": "Navigating Surgical Decision Making in Disorders of Sex Development (DSD)."
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "claim": "Experimental Drug Raises Good Cholesterol Levels in Early Trial",
+          "label": "TRUE",
+          "raw_pmid_count": 1,
+          "rewritten_queries": [
+            {
+              "query": "(experimental drug) AND (good cholesterol) AND (early trial)",
+              "pmid_count": 1
+            },
+            {
+              "query": "experimental drug good cholesterol early trial",
+              "pmid_count": 1
+            }
+          ],
+          "merged_pmid_count": 1,
+          "abstracts_after_length_filter": 1,
+          "above_sim_threshold": 1,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "15910846",
+              "similarity": 0.5194,
+              "title": "High-density lipoprotein cholesterol in the cardiovascular equation: does the \"good\" still count?"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "claim": "Judge weighs whether NC schools conspired to depress wages.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Judge weighs whether NC schools conspired to depress wages.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 28,
+          "claim": "Donald Trump Jr. tweeted, \"Do you know what's deplorable? Being impeached!\" to the Clintons in September 2016.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Donald Trump Jr. tweeted, \"Do you know what's deplorable? Being impeached!\" to the Clintons in September 2016.",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 36,
+          "claim": "More support for osteoporosis drugs",
+          "label": "TRUE",
+          "raw_pmid_count": 20,
+          "rewritten_queries": [
+            {
+              "query": "(osteoporosis) AND (drug OR therapy) AND (support)",
+              "pmid_count": 20
+            },
+            {
+              "query": "osteoporosis drug support",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 30,
+          "above_sim_threshold": 22,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "22218417",
+              "similarity": 0.6389,
+              "title": "Individualizing osteoporosis therapy."
+            },
+            {
+              "pmid": "39009890",
+              "similarity": 0.6296,
+              "title": "Clinical effects of teriparatide, abaloparatide, and romosozumab in postmenopausal osteoporosis."
+            },
+            {
+              "pmid": "24176761",
+              "similarity": 0.6212,
+              "title": "Prevention and treatment of postmenopausal osteoporosis."
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "claim": "Fitness experts separate folklore from fact.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(fitness experts) AND ((folklore OR myth) AND (fact OR evidence))",
+              "pmid_count": 0
+            },
+            {
+              "query": "fitness experts folklore fact",
+              "pmid_count": 0
+            }
+          ],
+          "merged_pmid_count": 0,
+          "abstracts_after_length_filter": 0,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": []
+        },
+        {
+          "id": 44,
+          "claim": "Ohio officials say tick-borne Lyme Disease still a threat.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "Lyme disease AND tick-borne AND Ohio",
+              "pmid_count": 20
+            },
+            {
+              "query": "Lyme disease tick-borne Ohio",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 22,
+          "abstracts_after_length_filter": 21,
+          "above_sim_threshold": 20,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "40868556",
+              "similarity": 0.6539,
+              "title": "Knowledge, Attitudes, and Practices Regarding Tick-Borne Diseases in a Non-Lyme-Endemic County in Southeastern Ohio: Results from a Cross-Sectional Survey."
+            },
+            {
+              "pmid": "41552419",
+              "similarity": 0.6479,
+              "title": "Using participatory epidemiology to understand differences in tick-borne disease perceptions from homeowners in the Ohio River valley."
+            },
+            {
+              "pmid": "24926441",
+              "similarity": 0.6463,
+              "title": "Emergence of Ixodes scapularis and Borrelia burgdorferi, the Lyme disease vector and agent, in Ohio."
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "claim": "Today\u2019s marijuana is 300 percent to 800 percent more potent than the pot of yesteryear.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(marijuana OR cannabis) AND potency AND (increase OR increased OR higher OR more potent) AND (historical OR past OR older)",
+              "pmid_count": 20
+            },
+            {
+              "query": "marijuana potency increase",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 30,
+          "abstracts_after_length_filter": 27,
+          "above_sim_threshold": 12,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "16810401",
+              "similarity": 0.4411,
+              "title": "History of cannabis as a medicine: a review."
+            },
+            {
+              "pmid": "37890663",
+              "similarity": 0.4044,
+              "title": "Editorial: Marijuana Legalization and Suicide in Adolescents and Transitional-Age Youth: Important Future Directions for This Line of Research."
+            },
+            {
+              "pmid": "41061441",
+              "similarity": 0.3778,
+              "title": "Self-titration of cannabis consumption: An epidemiological perspective."
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "claim": "Disability rights advocates sue Montana over Medicaid cuts.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Medicaid cuts) AND (disability) AND (lawsuit)",
+              "pmid_count": 7
+            },
+            {
+              "query": "Medicaid cuts disability lawsuit",
+              "pmid_count": 7
+            }
+          ],
+          "merged_pmid_count": 7,
+          "abstracts_after_length_filter": 5,
+          "above_sim_threshold": 4,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "3058756",
+              "similarity": 0.5897,
+              "title": "Medicaid and Medicaid dentistry in the Reagan years."
+            },
+            {
+              "pmid": "8509015",
+              "similarity": 0.553,
+              "title": "Medicaid beneficiaries and health reform."
+            },
+            {
+              "pmid": "15000108",
+              "similarity": 0.3989,
+              "title": "An overview of recent state HCBS budget cuts."
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "claim": "Novartis's new treatment for hives outperforms Xolair in trials.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(Novartis OR \"Novartis new treatment\") AND hives AND (Xolair OR omalizumab) AND (trial OR \"clinical trial\")",
+              "pmid_count": 20
+            },
+            {
+              "query": "Novartis hives Xolair trial",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 24,
+          "abstracts_after_length_filter": 24,
+          "above_sim_threshold": 0,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "41654334",
+              "similarity": 0.2839,
+              "title": "Systemic Treatments for Chronic Spontaneous Urticaria: Anti-IgE and Beyond."
+            },
+            {
+              "pmid": "31577874",
+              "similarity": 0.2748,
+              "title": "Ligelizumab for Chronic Spontaneous Urticaria."
+            },
+            {
+              "pmid": "39785096",
+              "similarity": 0.2681,
+              "title": "CT-P39 Compared With Reference Omalizumab in Chronic Spontaneous Urticaria: Results From a Double-Blind, Randomized, Active-Controlled, Phase 3 Study."
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "claim": "\u2018Critical moment\u2019 for firms amid retirements, opioid crisis.",
+          "label": "TRUE",
+          "raw_pmid_count": 0,
+          "rewritten_queries": [
+            {
+              "query": "(retirement OR retirements) AND \"opioid crisis\"",
+              "pmid_count": 15
+            },
+            {
+              "query": "retirement opioid crisis",
+              "pmid_count": 20
+            }
+          ],
+          "merged_pmid_count": 25,
+          "abstracts_after_length_filter": 21,
+          "above_sim_threshold": 8,
+          "sim_threshold": 0.3,
+          "top_3": [
+            {
+              "pmid": "38555790",
+              "similarity": 0.4717,
+              "title": "Beyond the brink: Unraveling the opioid crisis and its profound impacts."
+            },
+            {
+              "pmid": "30796090",
+              "similarity": 0.4674,
+              "title": "'I just need an opiate refill to get me through the weekend'."
+            },
+            {
+              "pmid": "32316855",
+              "similarity": 0.4668,
+              "title": "Parenting a 6-Year Old Is Not What I Planned in Retirement: Trauma and Stress among Grandparents Due to the Opioid Crisis."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

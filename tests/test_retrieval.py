@@ -42,10 +42,8 @@ def test_cosine_similarity_edge_cases():
 def test_sim_threshold_filtering(monkeypatch, mock_entrez, mock_sentence_transformer):
     monkeypatch.setenv("SIM_THRESHOLD", "0.50")
 
-    search_handle = MagicMock()
-    fetch_handle = MagicMock()
-    mock_entrez.esearch.return_value = search_handle
-    mock_entrez.efetch.return_value = fetch_handle
+    mock_entrez.esearch.return_value = MagicMock()
+    mock_entrez.efetch.return_value = MagicMock()
 
     long_abs = "A" * 150
     mock_entrez.read.side_effect = [
@@ -65,11 +63,14 @@ def test_sim_threshold_filtering(monkeypatch, mock_entrez, mock_sentence_transfo
 
     mock_sentence_transformer.encode.side_effect = encode_side_effect
 
-    papers = retrieval.get_similar_papers("test claim", top_k=5)
+    timings = {}
+    papers = retrieval.get_similar_papers("test claim", top_k=5, timings=timings)
     assert len(papers) == 1
     assert papers[0]["pmid"] == "100"
     assert papers[0]["similarity"] == 1.0
     assert papers[0]["study_type"] == "Meta-Analysis"
+    assert set(["esearch", "efetch", "embed"]).issubset(timings.keys())
+    assert "rerank" not in timings
 
 
 def test_sim_threshold_invalid_falls_back_to_default(monkeypatch, mock_entrez, mock_sentence_transformer):
@@ -96,3 +97,18 @@ def test_fetch_abstracts_live_empty_and_error(mock_entrez):
     assert retrieval.fetch_abstracts_live([]) == []
     mock_entrez.efetch.side_effect = RuntimeError("fetch failure")
     assert retrieval.fetch_abstracts_live(["123"]) == []
+
+
+def test_search_pubmed_queries_dedupe_order_and_cap(monkeypatch):
+    responses = {
+        "q1": [str(i) for i in range(1, 21)],
+        "q2": ["5", "10"] + [str(i) for i in range(21, 36)],
+        "q3": ["100", "101"],
+    }
+    monkeypatch.setattr(retrieval, "search_pubmed_live", lambda q, max_results=20: responses[q])
+
+    pmids = retrieval.search_pubmed_queries(["q1", " ", "q2", "q3"], max_results_per_query=20, max_candidates=30)
+    assert len(pmids) == 30
+    assert pmids[:5] == ["1", "2", "3", "4", "5"]
+    assert pmids[20:] == [str(i) for i in range(21, 31)]
+    assert len(set(pmids)) == 30

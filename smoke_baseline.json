@@ -1,0 +1,274 @@
+{
+  "CONFIG": "baseline",
+  "summary": {
+    "CONFIG": "baseline",
+    "dataset": "benchmark_smoke.json",
+    "dataset_type": "external",
+    "api_url": "http://127.0.0.1:8000",
+    "total": 10,
+    "correct": 6,
+    "errors": 0,
+    "overall_accuracy": 60.0,
+    "wilson_ci_95": {
+      "lower": 31.27,
+      "upper": 83.18
+    },
+    "baseline_accuracy": 0.0,
+    "macro_f1": 0.65,
+    "per_class_metrics": {
+      "TRUE": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "support": 4
+      },
+      "FALSE": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 3
+      },
+      "MISLEADING": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "INSUFFICIENT EVIDENCE": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "support": 3
+      }
+    },
+    "per_category_accuracy": {
+      "insufficient": {
+        "total": 3,
+        "correct": 3,
+        "accuracy": 100.0
+      },
+      "false": {
+        "total": 3,
+        "correct": 2,
+        "accuracy": 66.67
+      },
+      "true": {
+        "total": 4,
+        "correct": 1,
+        "accuracy": 25.0
+      }
+    },
+    "confusion_matrix": {
+      "TRUE": {
+        "TRUE": 1,
+        "FALSE": 0,
+        "MISLEADING": 2,
+        "INSUFFICIENT EVIDENCE": 1,
+        "ERROR": 0
+      },
+      "FALSE": {
+        "TRUE": 0,
+        "FALSE": 2,
+        "MISLEADING": 0,
+        "INSUFFICIENT EVIDENCE": 1,
+        "ERROR": 0
+      },
+      "MISLEADING": {
+        "TRUE": 0,
+        "FALSE": 0,
+        "MISLEADING": 0,
+        "INSUFFICIENT EVIDENCE": 0,
+        "ERROR": 0
+      },
+      "INSUFFICIENT EVIDENCE": {
+        "TRUE": 0,
+        "FALSE": 0,
+        "MISLEADING": 0,
+        "INSUFFICIENT EVIDENCE": 3,
+        "ERROR": 0
+      }
+    },
+    "abstention_rate": 50.0,
+    "cache_counts": {
+      "cached": 0,
+      "uncached": 10
+    },
+    "latency_seconds": {
+      "avg": 9.51,
+      "p50": 6.49,
+      "p95": 23.12
+    }
+  },
+  "results": [
+    {
+      "id": 58,
+      "claim": "The ureABIEFGH gene cluster is induced by nickel (II) ion.",
+      "category": "insufficient",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": true,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 29.0,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "The ureABIEFGH gene cluster is induced by nickel (II) ion."
+        ]
+      ]
+    },
+    {
+      "id": 29,
+      "claim": "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.",
+      "category": "insufficient",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": true,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 2.63,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol."
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "claim": "TNFAIP3 is a tumor suppressor in glioblastoma.",
+      "category": "false",
+      "expected": "FALSE",
+      "predicted": "FALSE",
+      "correct": true,
+      "confidence": 0.9,
+      "top_similarity": 0.54,
+      "time_seconds": 5.36,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "TNFAIP3 is a tumor suppressor in glioblastoma."
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "claim": "Synaptic activity enhances local release of brain derived neurotrophic factor from postsynaptic dendrites.",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "TRUE",
+      "correct": true,
+      "confidence": 0.92,
+      "top_similarity": 0.72,
+      "time_seconds": 7.62,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "Synaptic activity enhances local release of brain derived neurotrophic factor from postsynaptic dendrites."
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "claim": "CCL19 is absent within dLNs.",
+      "category": "insufficient",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": true,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 1.4,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "CCL19 is absent within dLNs."
+        ]
+      ]
+    },
+    {
+      "id": 1,
+      "claim": "A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.",
+      "category": "false",
+      "expected": "FALSE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": false,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 2.18,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects."
+        ]
+      ]
+    },
+    {
+      "id": 51,
+      "claim": "Enhanced early production of inflammatory chemokines improves viral control in the lung.",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": false,
+      "confidence": 0.0,
+      "top_similarity": 0.0,
+      "time_seconds": 2.49,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "Enhanced early production of inflammatory chemokines improves viral control in the lung."
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "claim": "Participating in six months of physical activity improves cognitive functioning.",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "MISLEADING",
+      "correct": false,
+      "confidence": 0.65,
+      "top_similarity": 0.58,
+      "time_seconds": 12.8,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "Participating in six months of physical activity improves cognitive functioning."
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "claim": "LDL cholesterol has no involvement in the development of cardiovascular disease.",
+      "category": "false",
+      "expected": "FALSE",
+      "predicted": "FALSE",
+      "correct": true,
+      "confidence": 0.94,
+      "top_similarity": 0.62,
+      "time_seconds": 15.64,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "LDL cholesterol has no involvement in the development of cardiovascular disease."
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "claim": "N348I mutations cause resistance to zidovudine (AZT).",
+      "category": "true",
+      "expected": "TRUE",
+      "predicted": "MISLEADING",
+      "correct": false,
+      "confidence": 0.7,
+      "top_similarity": 0.76,
+      "time_seconds": 15.93,
+      "cached": false,
+      "rewritten_queries": [
+        [
+          "N348I mutations cause resistance to zidovudine (AZT)."
+        ]
+      ]
+    }
+  ]
+}

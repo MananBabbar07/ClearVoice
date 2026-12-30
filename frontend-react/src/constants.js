@@ -1,4 +1,6 @@
 export const API_URL = import.meta.env.VITE_API_URL || "https://manan77709-clearvoice-api.hf.space"
+export const API_KEY = import.meta.env.VITE_API_KEY || ""
+export const DISCLAIMER = "Not medical advice. Research tool only."
 
 export const LINKS = {
   github: "https://github.com/MananBabbar07/ClearVoice",

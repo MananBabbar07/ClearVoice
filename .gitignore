@@ -11,8 +11,13 @@ logs/
 *.log
 .pytest_cache/
 node_modules/
-node_modules 
-.env.
+.env.*
+!.env.example
 benchmark_results.json
+benchmark_results_*.json
 .coverage
 coverage.xml
+plan.md
+benchmark_smoke.json
+smoke_*.json
+SMOKE_TEST.md

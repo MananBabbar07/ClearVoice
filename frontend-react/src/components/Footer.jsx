@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react"
 import GithubIcon from "./GithubIcon"
-import { FOUNDER, LINKS } from "../constants"
+import { DISCLAIMER, FOUNDER, LINKS } from "../constants"
 
 export default function Footer() {
   return (
@@ -29,7 +29,7 @@ export default function Footer() {
         </div>
 
         <p className="site-footer__copy">
-          Built by {FOUNDER.name} · PubMed-powered · {new Date().getFullYear()}
+          {DISCLAIMER} · Built by {FOUNDER.name} · PubMed-powered · {new Date().getFullYear()}
         </p>
       </div>
     </footer>

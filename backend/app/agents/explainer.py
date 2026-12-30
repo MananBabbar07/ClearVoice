@@ -55,7 +55,7 @@ Respond in this exact JSON format:
 Respond with JSON only. No extra text, no markdown formatting, no backticks."""
     )
 
-    raw, model_used = call_groq(prompt, response_format={"type": "json_object"})
+    raw, model_used = call_groq(prompt, response_format={"type": "json_object"}, agent="explainer")
     result = extract_json(raw)
     if result is not None:
         result["model_used"] = model_used
