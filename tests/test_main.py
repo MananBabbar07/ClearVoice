@@ -358,6 +358,7 @@ def test_verify_e2e_simple_compound_and_no_papers(client, fake_redis, monkeypatc
     assert simple_data["meta"]["disclaimer"] == main_module.DISCLAIMER
     assert simple_data["meta"]["model_used"] == {
         "decomposer": None,
+        "rewriter": ["m-rw"],
         "verdict": ["openai/gpt-oss-120b"],
         "judge": ["openai/gpt-oss-20b"],
         "explainer": "openai/gpt-oss-120b",
@@ -530,6 +531,7 @@ def test_query_rewrite_flag_off_and_on_in_verify(client, monkeypatch):
     assert not rewrite_mock.called
     assert captured[-1] == ("exercise helps heart", None)
     assert "rewritten_queries" not in off_data["meta"]
+    assert off_data["meta"]["model_used"]["rewriter"] == [None]
     expected_timing_keys = {
         "decompose",
         "rewrite",
@@ -550,6 +552,7 @@ def test_query_rewrite_flag_off_and_on_in_verify(client, monkeypatch):
     assert rewrite_mock.call_count == 1
     assert captured[-1] == ("smoking harms lungs", ["q1", "q2"])
     assert on_data["meta"]["rewritten_queries"] == [["q1", "q2"]]
+    assert on_data["meta"]["model_used"]["rewriter"] == ["m-rw"]
 
 
 def test_per_agent_models_thread_pool_routing(client, monkeypatch):
@@ -597,6 +600,7 @@ def test_per_agent_models_thread_pool_routing(client, monkeypatch):
     data = resp.json()
     assert data["meta"]["model_used"] == {
         "decomposer": "m-decomposer",
+        "rewriter": ["m-rewriter", "m-rewriter"],
         "verdict": ["m-verdict", "m-verdict"],
         "judge": ["m-judge", "m-judge"],
         "explainer": "m-explainer",
@@ -606,3 +610,21 @@ def test_per_agent_models_thread_pool_routing(client, monkeypatch):
     assert seen_models.count("m-verdict") == 2
     assert seen_models.count("m-judge") == 2
     assert seen_models.count("m-explainer") == 1
+
+
+def test_lifespan_loads_embedder_once_and_tolerates_failure(monkeypatch, caplog):
+    from fastapi.testclient import TestClient
+
+    load_mock = MagicMock()
+    monkeypatch.setattr(main_module, "_get_embedder", load_mock)
+    with TestClient(main_module.app) as tc:
+        assert load_mock.call_count == 1
+        assert tc.get("/health").status_code == 200
+        assert load_mock.call_count == 1
+
+    fail_mock = MagicMock(side_effect=RuntimeError("model load failed"))
+    monkeypatch.setattr(main_module, "_get_embedder", fail_mock)
+    with TestClient(main_module.app) as tc:
+        assert fail_mock.call_count == 1
+        assert tc.get("/health").status_code == 200
+    assert "Failed to load embedder model" in caplog.text

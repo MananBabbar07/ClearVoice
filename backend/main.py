@@ -8,6 +8,7 @@ import string
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from typing import Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
@@ -25,7 +26,7 @@ from agents.explainer import explain_verdict
 from agents.judge import judge_papers
 from agents.query_rewriter import rewrite_query
 from groq_client import use_agent
-from retrieval import get_similar_papers
+from retrieval import _get_embedder, get_similar_papers
 from verify import get_verdict
 
 logging.basicConfig(level=logging.INFO)
@@ -61,7 +62,16 @@ def parse_rate_limit(raw: str, default: int = 10) -> int:
     return value if value > 0 else default
 
 
-app = FastAPI(title="ClearVoice API", version="2.0.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        _get_embedder()
+    except Exception as e:
+        logger.error("[Startup] Failed to load embedder model: %s", e)
+    yield
+
+
+app = FastAPI(title="ClearVoice API", version="2.0.0", lifespan=lifespan)
 
 allowed_origins = parse_allowed_origins(os.getenv("ALLOWED_ORIGINS", ""), os.getenv("ENV", ""))
 
@@ -317,19 +327,22 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         sc_timings = {"rewrite": 0.0, "esearch": 0.0, "efetch": 0.0, "embed": 0.0}
         if use_query_rewrite:
             t_rw = time.perf_counter()
-            rewritten = rewrite_query(sc).get("queries") or [sc]
+            rw_result = rewrite_query(sc)
+            rewritten = rw_result.get("queries") or [sc]
+            rewriter_model = rw_result.get("model_used")
             sc_timings["rewrite"] = round(time.perf_counter() - t_rw, 4)
             papers = get_similar_papers(sc, queries=rewritten, timings=sc_timings)
-            return rewritten, papers, sc_timings
+            return rewritten, rewriter_model, papers, sc_timings
         papers = get_similar_papers(sc, timings=sc_timings)
-        return None, papers, sc_timings
+        return None, None, papers, sc_timings
 
     with ThreadPoolExecutor(max_workers=3) as retrieval_executor:
         retrieval_results = list(retrieval_executor.map(_retrieve_for_subclaim, sub_claims))
 
     rewritten_queries = [item[0] for item in retrieval_results]
-    papers_by_idx = [item[1] for item in retrieval_results]
-    for _, _, sc_timings in retrieval_results:
+    rewriter_models = [item[1] for item in retrieval_results]
+    papers_by_idx = [item[2] for item in retrieval_results]
+    for _, _, _, sc_timings in retrieval_results:
         for stage in ("rewrite", "esearch", "efetch", "embed"):
             timings[stage] = round(timings[stage] + float(sc_timings.get(stage, 0.0)), 4)
 
@@ -392,6 +405,7 @@ def verify_claim(request: ClaimRequest, http_request: Request):
             "timings": timings,
             "model_used": {
                 "decomposer": decomposer_model,
+                "rewriter": rewriter_models,
                 "verdict": verdict_models,
                 "judge": judge_models,
                 "explainer": None,
@@ -451,6 +465,7 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         "timings": timings,
         "model_used": {
             "decomposer": decomposer_model,
+            "rewriter": rewriter_models,
             "verdict": verdict_models,
             "judge": judge_models,
             "explainer": explainer_model,
