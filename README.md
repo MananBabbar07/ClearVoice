@@ -214,20 +214,43 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 ### Environment Variables
 
-Backend (`.env` / Hugging Face Spaces secrets):
+Backend (`.env` / Hugging Face Spaces secrets — see `backend/.env.example`):
 
 ```env
 GROQ_API_KEY=your_groq_key
-REDIS_URL=your_upstash_redis_url
 NCBI_EMAIL=your_email
 NCBI_API_KEY=optional_ncbi_key
+REDIS_URL=your_upstash_redis_url
+ALLOWED_ORIGINS=https://clear-voice-five.vercel.app
 API_KEYS=optional_comma_separated_public_client_keys
 RATE_LIMIT_PER_MIN=10
-ALLOWED_ORIGINS=https://clear-voice-five.vercel.app
-ENV=dev
 SIM_THRESHOLD=0.30
 QUERY_REWRITE=1
+PINNED_MODEL=
+MODEL_DECOMPOSER=
+MODEL_REWRITER=
+MODEL_VERDICT=
+MODEL_JUDGE=
+MODEL_EXPLAINER=
+ENV=dev
 ```
+
+* `GROQ_API_KEY`: Groq API key used by all LLM agents.
+* `NCBI_EMAIL`: Contact email sent to NCBI Entrez API for PubMed requests.
+* `NCBI_API_KEY`: Optional NCBI key to raise Entrez rate limits.
+* `REDIS_URL`: Optional Redis connection URL for 24h caching and atomic rate limiting.
+* `ALLOWED_ORIGINS`: Comma-separated allowed CORS origins (required in production).
+* `API_KEYS`: Optional comma-separated public client keys checked via `X-API-Key`.
+* `RATE_LIMIT_PER_MIN`: Fixed-window rate limit per client key or IP (default `10`).
+* `SIM_THRESHOLD`: Minimum PubMedBERT cosine similarity for retrieved abstracts (default `0.30`).
+* `QUERY_REWRITE`: Toggle LLM PubMed query rewriting (`1` on, `0` off; default `1`).
+* `PINNED_MODEL`: Optional global Groq model used by any agent without its own variable (no fallback).
+* `MODEL_DECOMPOSER`: Optional pinned Groq model for the decomposer agent.
+* `MODEL_REWRITER`: Optional pinned Groq model for the query rewriter agent.
+* `MODEL_VERDICT`: Optional pinned Groq model for the verdict agent.
+* `MODEL_JUDGE`: Optional pinned Groq model for the judge agent.
+* `MODEL_EXPLAINER`: Optional pinned Groq model for the explainer agent.
+* `ENV`: Environment mode (`dev` allows `http://localhost:5173` CORS when `ALLOWED_ORIGINS` is unset).
 
 Frontend (`frontend-react/.env` / Vercel env vars):
 

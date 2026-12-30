@@ -24,6 +24,7 @@ from agents.decomposer import decompose_claim
 from agents.explainer import explain_verdict
 from agents.judge import judge_papers
 from agents.query_rewriter import rewrite_query
+from groq_client import use_agent
 from retrieval import get_similar_papers
 from verify import get_verdict
 
@@ -332,13 +333,17 @@ def verify_claim(request: ClaimRequest, http_request: Request):
         for stage in ("rewrite", "esearch", "efetch", "embed"):
             timings[stage] = round(timings[stage] + float(sc_timings.get(stage, 0.0)), 4)
 
+    def _run_verdict(sub_claim: str, sc_papers: list):
+        with use_agent("verdict"):
+            return get_verdict(sub_claim, sc_papers)
+
     t_vj = time.perf_counter()
     verdict_futures = {}
     judge_futures = {}
     with ThreadPoolExecutor(max_workers=3) as llm_executor:
         for idx, (sc, sc_papers) in enumerate(zip(sub_claims, papers_by_idx)):
             if sc_papers:
-                verdict_futures[idx] = llm_executor.submit(get_verdict, sc, sc_papers)
+                verdict_futures[idx] = llm_executor.submit(_run_verdict, sc, sc_papers)
                 judge_futures[idx] = llm_executor.submit(judge_papers, sc, sc_papers)
 
         verdict_raw_by_idx = {idx: fut.result() for idx, fut in verdict_futures.items()}

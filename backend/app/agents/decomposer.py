@@ -48,7 +48,7 @@ Rules:
 Respond with JSON only. No extra text, no markdown formatting, no backticks."""
     )
 
-    raw, model_used = call_groq(prompt, response_format={"type": "json_object"})
+    raw, model_used = call_groq(prompt, response_format={"type": "json_object"}, agent="decomposer")
     result = extract_json(raw)
     if isinstance(result, dict):
         sub_claims = result.get("sub_claims")

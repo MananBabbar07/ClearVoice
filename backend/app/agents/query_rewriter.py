@@ -110,6 +110,7 @@ def rewrite_query(sub_claim: str) -> dict:
             prompt,
             response_format={"type": "json_object"},
             validator=_is_valid_queries_response,
+            agent="rewriter",
         )
     except Exception:
         return {"queries": [sub_claim], "model_used": None}

@@ -550,3 +550,59 @@ def test_query_rewrite_flag_off_and_on_in_verify(client, monkeypatch):
     assert rewrite_mock.call_count == 1
     assert captured[-1] == ("smoking harms lungs", ["q1", "q2"])
     assert on_data["meta"]["rewritten_queries"] == [["q1", "q2"]]
+
+
+def test_per_agent_models_thread_pool_routing(client, monkeypatch):
+    import groq_client
+
+    monkeypatch.setenv("QUERY_REWRITE", "1")
+    monkeypatch.setenv("MODEL_DECOMPOSER", "m-decomposer")
+    monkeypatch.setenv("MODEL_REWRITER", "m-rewriter")
+    monkeypatch.setenv("MODEL_VERDICT", "m-verdict")
+    monkeypatch.setenv("MODEL_JUDGE", "m-judge")
+    monkeypatch.setenv("MODEL_EXPLAINER", "m-explainer")
+
+    monkeypatch.setattr(main_module, "get_similar_papers", lambda _c, queries=None, timings=None: _sample_papers("88"))
+
+    responses_by_model = {
+        "m-decomposer": '{"is_complex": true, "sub_claims": ["sub alpha", "sub beta"], "original_claim": "x"}',
+        "m-rewriter": '{"queries": ["alpha query", "alpha"]}',
+        "m-verdict": '{"verdict": "TRUE", "confidence": 0.88, "explanation": "Ok", "citations": []}',
+        "m-judge": (
+            '{"papers": [{"paper_number": 1, "stance": "SUPPORTS", "quality_score": 4, '
+            '"one_line_summary": "Good"}], "overall_quality": "HIGH", "quality_explanation": "Solid"}'
+        ),
+        "m-explainer": '{"plain_english": "Clear", "takeaway": "Tip", "evidence_strength": "Strong"}',
+    }
+    seen_models = []
+
+    def fake_create(**kwargs):
+        model_name = kwargs["model"]
+        seen_models.append(model_name)
+        msg = MagicMock()
+        msg.content = responses_by_model[model_name]
+        choice = MagicMock()
+        choice.message = msg
+        resp = MagicMock()
+        resp.choices = [choice]
+        return resp
+
+    fake_client = MagicMock()
+    fake_client.chat.completions.create.side_effect = fake_create
+    monkeypatch.setattr(groq_client, "client", fake_client)
+
+    claim = "smoking cigarettes causes lung cancer and drinking bleach cures influenza"
+    resp = client.post("/verify", json={"claim": claim})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["meta"]["model_used"] == {
+        "decomposer": "m-decomposer",
+        "verdict": ["m-verdict", "m-verdict"],
+        "judge": ["m-judge", "m-judge"],
+        "explainer": "m-explainer",
+    }
+    assert seen_models.count("m-decomposer") == 1
+    assert seen_models.count("m-rewriter") == 2
+    assert seen_models.count("m-verdict") == 2
+    assert seen_models.count("m-judge") == 2
+    assert seen_models.count("m-explainer") == 1
