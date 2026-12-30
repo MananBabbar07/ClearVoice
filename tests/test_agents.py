@@ -148,11 +148,3 @@ def test_query_rewriter_success_validation_and_fallbacks(mock_call_groq):
     failed = query_rewriter.rewrite_query("fallback sub claim")
     assert failed["queries"] == ["fallback sub claim"]
     assert failed["model_used"] is None
-
-
-def test_judge_models_env_override(monkeypatch):
-    monkeypatch.delenv("JUDGE_MODELS", raising=False)
-    assert judge.get_judge_models() == ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
-
-    monkeypatch.setenv("JUDGE_MODELS", " alt-model-1 , alt-model-2 , ")
-    assert judge.get_judge_models() == ["alt-model-1", "alt-model-2"]

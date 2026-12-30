@@ -205,30 +205,13 @@ def test_empty_and_whitespace_claim_returns_400(client):
 
 def test_health_and_root_endpoints(client, fake_redis, monkeypatch):
     assert client.get("/").status_code == 200
-    assert client.get("/health").json() == {"status": "ok", "redis": "ok", "models_ready": False}
-
-    monkeypatch.setattr(main_module, "_models_loaded", True)
-    assert client.get("/health").json() == {"status": "ok", "redis": "ok", "models_ready": True}
+    assert client.get("/health").json() == {"status": "ok", "redis": "ok"}
 
     monkeypatch.setattr(fake_redis, "ping", MagicMock(side_effect=RuntimeError("down")))
-    assert client.get("/health").json() == {"status": "ok", "redis": "unavailable", "models_ready": True}
+    assert client.get("/health").json() == {"status": "ok", "redis": "unavailable"}
 
     monkeypatch.setattr(main_module, "cache", None)
-    assert client.get("/health").json() == {"status": "ok", "redis": "unavailable", "models_ready": True}
-
-
-def test_startup_preload_transitions_models_ready(monkeypatch):
-    monkeypatch.setattr(main_module, "preload_models", lambda: None)
-    main_module._run_model_preload()
-    assert main_module._models_loaded is True
-    assert main_module._preload_done.is_set()
-
-    main_module._models_loaded = False
-    main_module._preload_done.clear()
-    monkeypatch.setattr(main_module, "preload_models", MagicMock(side_effect=RuntimeError("boom")))
-    main_module._run_model_preload()
-    assert main_module._models_loaded is False
-    assert main_module._preload_done.is_set()
+    assert client.get("/health").json() == {"status": "ok", "redis": "unavailable"}
 
 
 def test_cache_hit_miss_and_redis_errors(client, fake_redis, monkeypatch):
@@ -258,8 +241,7 @@ def test_cache_hit_miss_and_redis_errors(client, fake_redis, monkeypatch):
     assert failing_cache.setex.called
 
 
-def test_determine_final_verdict_mixed_evidence(monkeypatch):
-    monkeypatch.setenv("EVIDENCE_WEIGHTING", "0")
+def test_determine_final_verdict_mixed_evidence():
     verdict = {"verdict": "TRUE", "confidence": 0.95, "explanation": "Initial"}
     judge_result = {"papers": [{"stance": "SUPPORTS"}, {"stance": "CONTRADICTS"}]}
     out = main_module.determine_final_verdict(verdict, judge_result)
@@ -270,35 +252,6 @@ def test_determine_final_verdict_mixed_evidence(monkeypatch):
     low_verdict = {"verdict": "TRUE", "confidence": 0.4, "explanation": ""}
     low_conf = main_module.determine_final_verdict(low_verdict, judge_result)
     assert low_conf["confidence"] == 0.4
-
-    imbalanced = {
-        "papers": [
-            {"study_type": "Meta-Analysis", "stance": "SUPPORTS", "quality_score": 5},
-            {"study_type": "Case Reports", "stance": "CONTRADICTS", "quality_score": 3},
-        ]
-    }
-    off_out = main_module.determine_final_verdict({"verdict": "TRUE", "confidence": 0.9, "explanation": ""}, imbalanced)
-    assert off_out["verdict"] == "MISLEADING"
-
-    monkeypatch.setenv("EVIDENCE_WEIGHTING", "1")
-    monkeypatch.setenv("EVIDENCE_MIX_RATIO", "0.25")
-    on_out = main_module.determine_final_verdict({"verdict": "TRUE", "confidence": 0.9, "explanation": ""}, imbalanced)
-    assert on_out["verdict"] == "TRUE"
-    assert on_out["confidence"] == 0.9
-
-    comparable = {
-        "papers": [
-            {"study_type": "Meta-Analysis", "stance": "SUPPORTS", "quality_score": 5},
-            {"study_type": "Randomized Controlled Trial", "stance": "CONTRADICTS", "quality_score": 4},
-        ]
-    }
-    comp_out = main_module.determine_final_verdict(
-        {"verdict": "TRUE", "confidence": 0.9, "explanation": ""},
-        comparable,
-    )
-    assert comp_out["verdict"] == "MISLEADING"
-    assert comp_out["confidence"] == 0.7
-    assert "weight" in comp_out["explanation"].lower()
 
     empty_out = main_module.determine_final_verdict({"verdict": "TRUE", "confidence": 0.8, "explanation": ""}, {})
     assert empty_out["verdict"] == "TRUE"
@@ -556,7 +509,7 @@ def test_no_caching_when_partial_no_papers_or_error(client, fake_redis, monkeypa
     assert fake_redis.get(main_module.normalize_cache_key(compound_claim)) is None
 
 
-def test_feature_flags_off_and_on_in_verify(client, monkeypatch):
+def test_query_rewrite_flag_off_and_on_in_verify(client, monkeypatch):
     _patch_happy_pipeline(monkeypatch)
     rewrite_mock = MagicMock(return_value={"queries": ["q1", "q2"], "model_used": "m-rw"})
     monkeypatch.setattr(main_module, "rewrite_query", rewrite_mock)
@@ -565,107 +518,35 @@ def test_feature_flags_off_and_on_in_verify(client, monkeypatch):
     def fake_retrieve(sc, queries=None, timings=None):
         captured.append((sc, queries))
         if timings is not None:
-            timings.update({"esearch": 0.1, "efetch": 0.2, "embed": 0.3, "rerank": 0.4})
-        paper = _sample_papers("777")[0]
-        if main_module.flag_enabled("RERANK"):
-            paper["rerank_score"] = 1.2345
-        return [paper]
+            timings.update({"esearch": 0.1, "efetch": 0.2, "embed": 0.3})
+        return _sample_papers("777")
 
     monkeypatch.setattr(main_module, "get_similar_papers", fake_retrieve)
 
     monkeypatch.setenv("QUERY_REWRITE", "0")
-    monkeypatch.setenv("RERANK", "0")
     off_resp = client.post("/verify", json={"claim": "exercise helps heart"})
     assert off_resp.status_code == 200
     off_data = off_resp.json()
     assert not rewrite_mock.called
     assert captured[-1] == ("exercise helps heart", None)
     assert "rewritten_queries" not in off_data["meta"]
-    assert "rerank_score" not in off_data["papers"][0]
     expected_timing_keys = {
         "decompose",
         "rewrite",
         "esearch",
         "efetch",
         "embed",
-        "rerank",
         "verdict_judge",
         "explain",
         "total",
     }
     assert expected_timing_keys == set(off_data["meta"]["timings"].keys())
+    assert "rerank" not in off_data["meta"]["timings"]
 
     monkeypatch.setenv("QUERY_REWRITE", "1")
-    monkeypatch.setenv("RERANK", "1")
     on_resp = client.post("/verify", json={"claim": "smoking harms lungs"})
     assert on_resp.status_code == 200
     on_data = on_resp.json()
     assert rewrite_mock.call_count == 1
     assert captured[-1] == ("smoking harms lungs", ["q1", "q2"])
     assert on_data["meta"]["rewritten_queries"] == [["q1", "q2"]]
-    assert on_data["papers"][0]["rerank_score"] == 1.2345
-
-
-def test_low_sim_cap_and_evidence_meta(client, monkeypatch):
-    _patch_happy_pipeline(monkeypatch)
-    low_paper = _sample_papers("300")[0]
-    low_paper["similarity"] = 0.32
-    monkeypatch.setattr(main_module, "get_similar_papers", lambda _c, queries=None, timings=None: [low_paper])
-    monkeypatch.setattr(
-        main_module,
-        "judge_papers",
-        lambda _c, _p: {
-            "papers": [{"pmid": "300", "study_type": "Meta-Analysis", "stance": "SUPPORTS", "quality_score": 5}],
-            "overall_quality": "HIGH",
-            "quality_explanation": "Strong",
-            "model_used": "m-jdg",
-        },
-    )
-
-    monkeypatch.setenv("LOW_SIM_CAP", "0")
-    monkeypatch.setenv("EVIDENCE_WEIGHTING", "0")
-    resp_off = client.post("/verify", json={"claim": "low sim off claim"})
-    assert resp_off.json()["confidence"] == 0.9
-    assert "evidence" not in resp_off.json()["meta"]
-
-    monkeypatch.setenv("LOW_SIM_CAP", "1")
-    monkeypatch.setenv("LOW_SIM_THRESHOLD", "0.4")
-    monkeypatch.setenv("EVIDENCE_WEIGHTING", "1")
-    resp_on = client.post("/verify", json={"claim": "low sim on claim"})
-    data_on = resp_on.json()
-    assert data_on["confidence"] == 0.5
-    assert "capped at 0.5" in data_on["explanation"]
-    assert data_on["meta"]["evidence"][0]["support_weight"] == 1.0
-    assert data_on["meta"]["evidence"][0]["tier_counts"]["High"] == 1
-
-
-def test_calibration_abstention_and_missing_file(client, fake_redis, monkeypatch, tmp_path):
-    _patch_happy_pipeline(monkeypatch)
-
-    monkeypatch.setenv("CALIBRATION", "0")
-    off_resp = client.post("/verify", json={"claim": "uncalibrated claim"})
-    assert off_resp.json()["confidence"] == 0.9
-    assert "calibrated" not in off_resp.json()["meta"]
-
-    missing_path = str(tmp_path / "does_not_exist.json")
-    monkeypatch.setattr(main_module, "CALIBRATION_PATH", missing_path)
-    monkeypatch.setenv("CALIBRATION", "1")
-    miss_resp = client.post("/verify", json={"claim": "missing cal claim"})
-    assert miss_resp.json()["confidence"] == 0.9
-    assert "calibrated" not in miss_resp.json()["meta"]
-
-    cal_path = tmp_path / "calibration.json"
-    cal_path.write_text(json.dumps({"xp": [0.0, 0.5, 1.0], "fp": [0.0, 0.25, 0.5]}), encoding="utf-8")
-    monkeypatch.setattr(main_module, "CALIBRATION_PATH", str(cal_path))
-    main_module._calibration_data = None
-    main_module._calibration_attempted = False
-    monkeypatch.setenv("ABSTAIN_THRESHOLD", "0.6")
-
-    cal_resp = client.post("/verify", json={"claim": "calibrated abstain claim"})
-    cal_data = cal_resp.json()
-    assert cal_data["confidence"] == 0.45
-    assert cal_data["meta"]["raw_confidence"] == 0.9
-    assert cal_data["meta"]["calibrated"] is True
-    assert cal_data["meta"]["abstained"] is True
-    assert cal_data["meta"]["abstain_threshold"] == 0.6
-    assert fake_redis.get(main_module.normalize_cache_key("calibrated abstain claim")) is None

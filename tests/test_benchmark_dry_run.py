@@ -221,3 +221,120 @@ def test_ablation_markdown_excludes_internal_dataset_from_headline():
     assert "benchmark_claims.json" not in headline_part.split("Curated")[0].split("|--------|")[-1]
     assert "benchmark_claims.json" in internal_part
     assert "curated (internal)" in internal_part
+
+
+def test_ablation_save_report_no_duplicate_headline_runs(tmp_path):
+    out_json = str(tmp_path / "ablation_results.json")
+    out_md = str(tmp_path / "ABLATION.md")
+    runs = [
+        {
+            "CONFIG": "baseline",
+            "dataset": "benchmark_scifact.json",
+            "dataset_type": "external",
+            "is_headline": True,
+            "overall_accuracy": 70.0,
+            "wilson_ci_95": {"lower": 57.5, "upper": 80.1},
+            "macro_f1": 0.69,
+            "abstention_rate": 10.0,
+            "latency_seconds": {"avg": 5.0, "p95": 8.5},
+            "mean_timings": {"esearch": 0.5},
+            "per_claim": [{"claim": "c1", "label": "TRUE", "predicted": "TRUE"}],
+        }
+    ]
+    ablation.save_report(out_json, out_md, ["baseline"], ["benchmark_scifact.json"], runs)
+    saved = json.loads(open(out_json, encoding="utf-8").read())
+    assert "headline_runs" not in saved
+    assert len(saved["runs"]) == 1
+    assert saved["runs"][0]["is_headline"] is True
+    assert saved["runs"][0]["per_claim"][0]["claim"] == "c1"
+
+
+def test_stratified_limit_determinism():
+    claims = [
+        {"id": i, "claim": f"t{i}", "expected": "TRUE", "category": "true"} for i in range(1, 11)
+    ] + [
+        {"id": 100 + i, "claim": f"f{i}", "expected": "FALSE", "category": "false"} for i in range(1, 11)
+    ] + [
+        {"id": 200 + i, "claim": f"u{i}", "expected": "INSUFFICIENT EVIDENCE", "category": "insufficient"}
+        for i in range(1, 11)
+    ]
+    s1 = benchmark.stratified_limit_claims(claims, 3, seed=42)
+    s2 = benchmark.stratified_limit_claims(claims, 3, seed=42)
+    assert [c["id"] for c in s1] == [c["id"] for c in s2]
+    assert len(s1) == 9
+    assert sum(1 for c in s1 if c["expected"] == "TRUE") == 3
+    assert sum(1 for c in s1 if c["expected"] == "FALSE") == 3
+    assert sum(1 for c in s1 if c["expected"] == "INSUFFICIENT EVIDENCE") == 3
+
+
+def test_invalid_claim_exclusion_from_metrics():
+    results = [
+        {"expected": "TRUE", "predicted": "TRUE", "category": "true", "correct": True, "time_seconds": 1.0},
+        {"expected": "FALSE", "predicted": "FALSE", "category": "false", "correct": True, "time_seconds": 2.0},
+        {
+            "expected": "TRUE",
+            "predicted": "ERROR",
+            "category": "true",
+            "correct": False,
+            "time_seconds": 0.5,
+            "invalid": True,
+        },
+    ]
+    summary = benchmark.compute_summary(results, 0.0, "http://127.0.0.1:8000")
+    assert summary["total"] == 2
+    assert summary["invalid_count"] == 1
+    assert summary["correct"] == 2
+    assert summary["errors"] == 0
+    assert summary["overall_accuracy"] == 100.0
+    assert summary["macro_f1"] == 1.0
+    assert summary["per_category_accuracy"]["true"]["total"] == 1
+
+
+def test_quota_stop_path_and_groq_call_counter(tmp_path, monkeypatch):
+    sample_log = "\n".join([
+        'INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"',
+        'INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"',
+        (
+            'INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions '
+            '"HTTP/1.1 429 Too Many Requests"'
+        ),
+        "Rate limit reached on requests per day (RPD): Limit 100, Used 100",
+    ])
+    counts = ablation.count_groq_calls(sample_log)
+    assert counts == {"groq_calls_ok": 2, "groq_calls_429": 1}
+    assert ablation.has_daily_quota_error(sample_log) is True
+    assert benchmark.has_daily_quota_error(sample_log) is True
+
+    log_file = tmp_path / "server.log"
+    log_file.write_text("", encoding="utf-8")
+    claims_file = tmp_path / "claims.json"
+    claims_file.write_text(
+        json.dumps([
+            {"id": 1, "claim": "c1", "expected": "TRUE", "category": "true"},
+            {"id": 2, "claim": "c2", "expected": "FALSE", "category": "false"},
+            {"id": 3, "claim": "c3", "expected": "TRUE", "category": "true"},
+        ]),
+        encoding="utf-8",
+    )
+    out_file = tmp_path / "out.json"
+
+    def fake_verify(claim, api_url, retries=3, retry_delay=5.0, timeout=120.0):
+        if claim == "c2":
+            log_file.write_text(sample_log, encoding="utf-8")
+            return None, "Error 429 requests per day (RPD)"
+        return {"verdict": "TRUE", "confidence": 0.9, "papers": [{"similarity": 0.7}]}, None
+
+    monkeypatch.setattr(benchmark, "verify_claim", fake_verify)
+    payload = benchmark.run_benchmark(
+        claims_path=str(claims_file),
+        output_path=str(out_file),
+        api_url="http://127.0.0.1:8000",
+        delay=0,
+        server_log_path=str(log_file),
+    )
+    assert payload["status"] == "incomplete (quota)"
+    assert len(payload["per_claim"]) == 2
+    assert payload["per_claim"][1]["invalid"] is True
+    assert payload["summary"]["total"] == 1
+    assert payload["summary"]["invalid_count"] == 1
+    assert payload["summary"]["overall_accuracy"] == 100.0

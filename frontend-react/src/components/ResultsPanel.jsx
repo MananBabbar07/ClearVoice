@@ -56,12 +56,6 @@ export default function ResultsPanel({ result, expandedPapers, onTogglePaper }) 
           </p>
         )}
 
-        {result.meta?.abstained && (
-          <p className="results-abstain">
-            Low confidence, treat as inconclusive
-          </p>
-        )}
-
         {hasSubResults ? (
           <div className="results-block results-block--accent">
             <div className="results-block__heading">

@@ -217,32 +217,20 @@ ClearVoice evaluates on the **validation split** of the `claims` config (the tes
 
 Headline metrics are reported strictly on external datasets (`benchmark_scifact.json` and `benchmark_pubhealth.json`). `benchmark_claims.json` is tracked separately as **curated (internal)** and excluded from headline numbers.
 
-Run all 4 configurations with:
+Run both configurations with:
 
 ```bash
-python scripts/ablation.py --configs baseline rewrite_only rerank_only both retrieval_best plus_weighting plus_alt_judge --output ablation_results.json --markdown ABLATION.md
+python scripts/ablation.py --configs baseline rewrite_only --output ablation_results.json --markdown ABLATION.md
 ```
-
-Calibration and abstention results are reported separately in `CALIBRATION.md` (not as ablation rows). Verdict-vs-judge agreement is reported in `AGREEMENT.md`.
 
 ### Headline External Benchmarks
 
-| Config | `QUERY_REWRITE` | `RERANK` | `EVIDENCE_WEIGHTING` | Judge Override | Dataset | Accuracy (95% Wilson CI) | Macro-F1 | Abstention Rate | Mean Latency (s) | p95 Latency (s) | Stage Timings |
-|--------|-----------------|----------|----------------------|----------------|---------|--------------------------|----------|-----------------|------------------|-----------------|---------------|
-| `baseline` | `0` | `0` | `0` | No | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `rewrite_only` | `1` | `0` | `0` | No | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `rerank_only` | `0` | `1` | `0` | No | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `both` | `1` | `1` | `0` | No | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `retrieval_best` | `1` | `1` | `0` | No | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `plus_weighting` | `1` | `1` | `1` | No | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `plus_alt_judge` | `1` | `1` | `1` | `ALT_JUDGE_MODELS` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `baseline` | `0` | `0` | `0` | No | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `rewrite_only` | `1` | `0` | `0` | No | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `rerank_only` | `0` | `1` | `0` | No | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `both` | `1` | `1` | `0` | No | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `retrieval_best` | `1` | `1` | `0` | No | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `plus_weighting` | `1` | `1` | `1` | No | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
-| `plus_alt_judge` | `1` | `1` | `1` | `ALT_JUDGE_MODELS` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD |
+| Config | `QUERY_REWRITE` | Dataset | Accuracy (95% Wilson CI) | Macro-F1 | Abstention Rate | Mean Latency (s) | p95 Latency (s) | Groq OK / 429 | Stage Timings |
+|--------|-----------------|---------|--------------------------|----------|-----------------|------------------|-----------------|---------------|---------------|
+| `baseline` | `0` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| `rewrite_only` | `1` | `benchmark_scifact.json` | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| `baseline` | `0` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| `rewrite_only` | `1` | `benchmark_pubhealth.json` | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
 
 ### Per-Class Precision / Recall / F1 Template
 
@@ -261,5 +249,5 @@ Calibration and abstention results are reported separately in `CALIBRATION.md` (
 | Config | Dataset | Accuracy (95% Wilson CI) | Macro-F1 | Abstention Rate | p95 Latency (s) |
 |--------|---------|--------------------------|----------|-----------------|-----------------|
 | `baseline` | `benchmark_claims.json` (curated (internal)) | TBD | TBD | TBD | TBD |
-| `both` | `benchmark_claims.json` (curated (internal)) | TBD | TBD | TBD | TBD |
+| `rewrite_only` | `benchmark_claims.json` (curated (internal)) | TBD | TBD | TBD | TBD |
 

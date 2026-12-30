@@ -15,12 +15,6 @@ JUDGE_MODELS = [
 ]
 
 
-def get_judge_models() -> list[str]:
-    env_models = os.getenv("JUDGE_MODELS", "")
-    parsed = [m.strip() for m in env_models.split(",") if m.strip()]
-    return parsed if parsed else list(JUDGE_MODELS)
-
-
 def extract_json(raw: str) -> dict:
     if not raw:
         return None
@@ -88,7 +82,7 @@ Respond with JSON only. No extra text, no markdown formatting, no backticks."""
     raw, model_used = call_groq(
         prompt,
         response_format={"type": "json_object"},
-        models=get_judge_models(),
+        models=JUDGE_MODELS,
         validator=(lambda r: _is_valid_judge_response(r, len(papers))) if papers else None,
     )
 

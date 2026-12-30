@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN python -c "import torch; from sentence_transformers import CrossEncoder, SentenceTransformer; SentenceTransformer('NeuML/pubmedbert-base-embeddings'); CrossEncoder('ncbi/MedCPT-Cross-Encoder', device='cpu', activation_fn=torch.nn.Identity())"
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('NeuML/pubmedbert-base-embeddings')"
 
 COPY backend ./backend
 
